@@ -439,30 +439,30 @@ body.gsub-on .content-wrap,body.gsub-dash .content-wrap{padding-top:calc(var(--g
   </div>
   <div class="sb-sec">
     <div class="sb-sec-lbl">메뉴</div>
-    <div class="sb-item" id="nav-dash" onclick="W._swDash()"><i class="ti ti-layout-dashboard ico" aria-hidden="true"></i> 대시보드</div>
-    <div class="sb-item" id="nav-dep" onclick="W._swDep()"><i class="ti ti-credit-card ico" aria-hidden="true"></i> 입금 파악</div>
-    <div class="sb-item" id="nav-biz" onclick="W._swBiz('상담캘린더')"><i class="ti ti-chart-bar ico" aria-hidden="true"></i> 영업현황 <span id="nav-biz-arrow" style="margin-left:auto;font-size:10px;transition:transform .2s">▼</span></div>
+    <div class="sb-item" id="nav-dash" onclick="W._swDash()">대시보드</div>
+    <div class="sb-item" id="nav-dep" onclick="W._swDep()">입금 파악</div>
+    <div class="sb-item" id="nav-biz" onclick="W._swBiz('상담캘린더')">영업현황 <span id="nav-biz-arrow" style="margin-left:auto;font-size:10px;transition:transform .2s">▼</span></div>
     <div class="sb-sub" id="nav-dash-sub" style="display:none">
       <div class="sb-sub-item on" id="nav-dash-home" onclick="W._swDash()">대시보드 현황</div>
       <div class="sb-sub-item" id="nav-dash-data" onclick="W._swDashData()">영업 데이터</div>
-      <div class="sb-sub-item" id="nav-dash-ct" onclick="W._swContest()">🏆 컨테스트</div>
+      <div class="sb-sub-item" id="nav-dash-ct" onclick="W._swContest()">컨테스트</div>
     </div>
     <div class="sb-sub" id="nav-biz-sub" style="display:none">
       <div class="sb-sub-item" id="nav-biz-cal" onclick="W._swBiz('상담캘린더')">상담 내역</div>
       <div class="sb-sub-item" id="nav-biz-unp" onclick="W._swBiz('미납리스트')">미납 리스트</div>
       <div class="sb-sub-item" id="nav-biz-add" onclick="W._swBiz('추가리스트')">추가 리스트</div>
     </div>
-    <div class="sb-item" id="nav-class" onclick="W._swClass()"><i class="ti ti-layout-list ico" aria-hidden="true"></i> 게시판</div>
-    <div class="sb-item" id="nav-blog" onclick="W._swBlog()"><i class="ti ti-checklist ico" aria-hidden="true"></i> 업무량</div>
-    <div class="sb-item" id="nav-rvstat" onclick="W._swRvStat()"><i class="ti ti-star ico" aria-hidden="true"></i> 리뷰작성현황</div>
-    <div class="sb-item" id="nav-links" onclick="W._swLinks()"><i class="ti ti-link ico" aria-hidden="true"></i> 링크모음</div>
+    <div class="sb-item" id="nav-class" onclick="W._swClass()">게시판</div>
+    <div class="sb-item" id="nav-blog" onclick="W._swBlog()">업무량</div>
+    <div class="sb-item" id="nav-rvstat" onclick="W._swRvStat()">리뷰작성현황</div>
+    <div class="sb-item" id="nav-links" onclick="W._swLinks()">링크모음</div>
   </div>
   <hr class="sb-divider">
   <div class="sb-sec">
     <div class="sb-sec-lbl">관리</div>
-    <div class="sb-item" id="nav-manual" onclick="W._swManual()"><i class="ti ti-book ico" aria-hidden="true"></i> 매뉴얼</div>
-    <div class="sb-item" id="nav-branch" onclick="W._swBranch()"><i class="ti ti-building-store ico" aria-hidden="true"></i> 지점운영</div>
-    <a class="sb-item" href="admin.html"><i class="ti ti-settings ico" aria-hidden="true"></i> 설정</a>
+    <div class="sb-item" id="nav-manual" onclick="W._swManual()">매뉴얼</div>
+    <div class="sb-item" id="nav-branch" onclick="W._swBranch()">지점운영</div>
+    <a class="sb-item" href="admin.html">설정</a>
   </div>
   <hr class="sb-divider">
   <div class="sb-sec sb-arc">
@@ -483,7 +483,7 @@ body.gsub-on .content-wrap,body.gsub-dash .content-wrap{padding-top:calc(var(--g
     <div class="hdr-in">
       <div id="page-title" style="font-size:15px;font-weight:700;color:var(--text)">대시보드</div>
       <div class="hdr-r">
-        <div class="badge" id="goal-badge">🎯 6월 목표 431,000,000원</div>
+        <div class="badge" id="goal-badge">6월 목표 431,000,000원</div>
         <div><span class="sdot" id="sd2" style="display:none"></span></div>
         <div class="dstr" id="td2" style="display:none"></div>
       </div>
@@ -663,7 +663,7 @@ function _goalCheck() {
   el.id = 'goal-modal';
   el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
   el.innerHTML = '<div style="background:#fff;border-radius:14px;padding:22px 24px;width:min(420px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.25)">'
-    + '<div style="font-size:16px;font-weight:800;margin-bottom:6px">🎯 목표매출 입력이 필요해요</div>'
+    + '<div style="font-size:16px;font-weight:800;margin-bottom:6px">목표매출 입력이 필요해요</div>'
     + '<div style="font-size:12.5px;color:#64748B;margin-bottom:12px">' + _bizLabel() + ' · 아직 입력 안 된 직원 ' + miss.length + '명</div>'
     + '<div style="max-height:240px;overflow:auto;font-size:13px;line-height:1.8;background:#F8FAFC;border-radius:8px;padding:10px 12px">'
     + Object.entries(by).map(([t, ns]) => '<div><b>' + t + '</b> · ' + ns.join(', ') + '</div>').join('') + '</div>'
@@ -698,7 +698,7 @@ onValue(rConfig, snap => {
   const v = snap.val();
   if (v) applyConfig(v);
   const b = document.getElementById('goal-badge');
-  if (b) b.textContent = '🎯 ' + MONTH_LABEL + ' 목표 ' + F(TG) + '원';
+  if (b) b.textContent = MONTH_LABEL + ' 목표 ' + F(TG) + '원';
   if (!_loaded.config) { _loaded.config = true; _checkInitRender(); }
   else if (cw < 99) { tcBuilt=false; rvBuilt=false; renderMain(); }
   else showBiz();
@@ -826,7 +826,7 @@ const WG = (t,wi) => {
   return Math.round((w?.total||0)*(t.members/TM)/10000)*10000;
 };
 function ST(r) {
-  if (r>=1)  return {cl:'bs', b:'🟢', m:'목표 달성! 💪'};
+  if (r>=1)  return {cl:'bs', b:'🟢', m:'목표 달성!'};
   if (r>=.8) return {cl:'gs', b:'🟢', m:'순항 중!'};
   if (r>=.5) return {cl:'ys', b:'🟡', m:'분발 필요!'};
   return            {cl:'rs', b:'🔴', m:'전략 점검 필요'};
@@ -855,7 +855,7 @@ function MRT(m) { return (window._MR && window._MR[m]) ? m + ' ' + window._MR[m]
 function renderTabs() {
   WEEKS.forEach((w,i) => {
     const el = document.getElementById('nav-w'+i);
-    if (el) el.innerHTML = '📅 ' + w.label + ' <span style="font-size:10px;opacity:.6">' + w.period + '</span>';
+    if (el) el.innerHTML = w.label + ' <span style="font-size:10px;opacity:.6">' + w.period + '</span>';
   });
   ['nav-dash','nav-w0','nav-w1','nav-w2','nav-w3','nav-biz'].forEach(id => {
     const el = document.getElementById(id); if (el) el.classList.remove('on');
@@ -872,7 +872,7 @@ function renderTabs() {
         pt.textContent = lbl + ' 아카이브';
       } else {
         const k = curMonth.startsWith('sales/') ? curMonth.slice(6) : curMonth;
-        pt.textContent = '📊 ' + k.replace(/_/g,'-') + ' 아카이브';
+        pt.textContent = k.replace(/_/g,'-') + ' 아카이브';
       }
     }
     else if (cw === -1) pt.textContent = '대시보드';
@@ -1096,7 +1096,7 @@ function renderArchiveView(arcKey) {
     const sales = arcData.sales || {};
     const label = arcData.label || k.replace(/_/g,'-');
     mc.innerHTML = `<div style="padding:24px">
-      <div style="font-size:18px;font-weight:900;margin-bottom:8px">📊 ${label} 결산 아카이브</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:8px">${label} 결산 아카이브</div>
       <div style="font-size:12px;color:var(--text3)">저장: ${arcData.archivedAt ? new Date(arcData.archivedAt).toLocaleString('ko-KR') : ''}</div>
       <div style="margin-top:16px;font-size:12px;color:var(--text2);background:var(--bg);border-radius:8px;padding:14px">결산 아카이브 데이터입니다.</div>
     </div>`;
@@ -1465,7 +1465,7 @@ function _ctPers(c) {
 }
 function _ctPersonalCard(c) {
   const P = _ctPers(c);
-  let h = '<div style="display:flex;gap:8px;align-items:stretch"><div style="display:flex;align-items:center;font-size:11px;font-weight:800;color:#1D4ED8;white-space:nowrap">🔥 TOP 3</div>';
+  let h = '<div style="display:flex;gap:8px;align-items:stretch"><div style="display:flex;align-items:center;font-size:11px;font-weight:800;color:#1D4ED8;white-space:nowrap">TOP 3</div>';
   if (!P.top.length) h += '<div style="flex:1;border:1px solid var(--border);background:#fff;border-radius:10px;padding:7px 10px;font-size:12px;color:var(--text3)">입력 전</div>';
   P.top.forEach((x, i) => {
     h += '<div style="flex:1;min-width:0;border:' + (i===0?'2px solid #3B82F6;background:#EFF6FF':'1px solid var(--border);background:#fff') + ';border-radius:10px;padding:6px 10px;font-size:12.5px;white-space:nowrap;overflow:hidden"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;line-height:18px;font-size:10.5px;font-weight:900;margin-right:6px;background:' + (i===0?'#3B82F6;color:#fff':'#E8ECF0;color:#475569') + '">' + (i+1) + '</span><b>' + _bdEsc(x.name) + '</b> <b style="color:#B45309">' + x.pct + '%</b></div>';
@@ -1481,7 +1481,7 @@ function _ctPosterHTML(c) {
   const f = v => v ? F(N(v)) : '';
   const per = c.start && c.end ? (c.start.slice(5).replace('-','/') + ' ~ ' + c.end.slice(5).replace('-','/')) : '';
   const css = '<style>.ctp{width:1000px;max-width:100%;border:3px solid #1E3A5F;background:#fff;font-family:inherit;margin:0 auto}.ctp table{width:100%;border-collapse:collapse;font-size:17px}.ctp th{background:#DBE4F5;padding:9px;border:1px solid #fff;font-size:15px}.ctp td{padding:8px 10px;border:1px solid #fff;text-align:center}.ctp td.r{text-align:right}.ctp .tm{font-weight:900;font-size:19px}.ctp .tm small{display:block;font-size:13px;color:#475569;font-weight:700;margin-top:3px}.ctp .sep td{background:#4B5563;height:4px;padding:0}</style>';
-  let h = css + '<div class="ctp"><div style="background:linear-gradient(90deg,#1E3A5F,#2F5597);color:#fff;text-align:center;padding:16px 10px 12px"><b style="font-size:28px">🏆 ' + _bdEsc(c.title||'컨테스트') + '</b>' + (per ? '<div style="font-size:15px;margin-top:5px;opacity:.9">기간 ' + per + '</div>' : '') + '</div>';
+  let h = css + '<div class="ctp"><div style="background:linear-gradient(90deg,#1E3A5F,#2F5597);color:#fff;text-align:center;padding:16px 10px 12px"><b style="font-size:28px">' + _bdEsc(c.title||'컨테스트') + '</b>' + (per ? '<div style="font-size:15px;margin-top:5px;opacity:.9">기간 ' + per + '</div>' : '') + '</div>';
   if (c.type === 'personal') {
     const P = _ctPers(c);
     const ach = P.list.filter(x => x.goal > 0 && x.net >= x.goal).sort((a,b) => b.pct - a.pct);
@@ -1545,7 +1545,7 @@ function _ctOneCard(c, gap) {
   const T = _ctTotals(c);
   const order = T.arr.slice().sort((a,b) => b.total - a.total);
   let h = '<div style="' + (c.type === 'personal' ? 'border:2px solid #3B82F6;background:linear-gradient(#EFF6FF,#fff 70%)' : 'border:2px solid #F59E0B;background:linear-gradient(#FFFBEB,#fff 70%)') + ';border-radius:12px;padding:10px 14px;min-width:0;' + (gap ? 'margin-bottom:10px' : '') + '">';
-  h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:13.5px;font-weight:900;cursor:pointer" onclick="W._swContest()">🏆 ' + _bdEsc(c.title||'컨테스트') + '</b>'
+  h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:13.5px;font-weight:900;cursor:pointer" onclick="W._swContest()">' + _bdEsc(c.title||'컨테스트') + '</b>'
     + '<span style="font-size:11px;color:var(--text2)">' + _bdEsc(((c.start||'').slice(5).replace('-','/')) + (c.end ? ' ~ ' + c.end.slice(5).replace('-','/') : '')) + (c.prize ? ' · ' + _bdEsc(c.prize) : '') + '</span>';
   h += '<span style="margin-left:auto;padding:1px 8px;border-radius:9px;background:#E0ECFF;color:#1D4ED8;font-size:10.5px;font-weight:800">' + (c.type==='personal'?'개인 달성형':'팀 합산형') + '</span>';
   if (c.type === 'personal') return h + '</div>' + _ctPersonalCard(c) + '</div>';
@@ -1580,11 +1580,11 @@ function renderContestPage() {
   const today = todayStr(), lock = !_CTS.unlocked;
   const dis = lock ? ' disabled' : '';
   let h = '<div id="ct-body" style="padding:4px 0 40px">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:15px;margin-right:6px">🏆 컨테스트</b>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:15px;margin-right:6px">컨테스트</b>'
     + list.map(([id,c]) => '<span onclick="window.ctSel(\'' + id + '\')" style="padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (id===_CTS.sel?'#1E3A5F':'var(--border)') + ';background:' + (id===_CTS.sel?'#1E3A5F':'#fff') + ';color:' + (id===_CTS.sel?'#fff':'var(--text2)') + '">' + _bdEsc(c.title||'컨테스트') + ((c.end||'9999') < today ? ' <small style="opacity:.7">종료</small>' : '') + ' <small style="opacity:.75">' + (c.type==='personal'?'개인':'팀') + '</small></span>').join('')
     + '</div><div style="display:flex;gap:6px">'
     + '<button onclick="window.ctNew(\'team\')" style="padding:5px 12px;border-radius:14px;border:none;background:#1E3A5F;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 팀 합산형</button><button onclick="window.ctNew(\'personal\')" style="padding:5px 12px;border-radius:14px;border:none;background:#2563EB;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 개인 달성형</button>'
-    + (_CTS.sel ? '<button onclick="window.ctPoster()" style="padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">📷 공지용 보기</button><button onclick="window.ctLock()" style="padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">' + (lock ? '🔒 수정하기' : '🔓 수정 완료') + '</button>'
+    + (_CTS.sel ? '<button onclick="window.ctPoster()" style="padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">공지용 보기</button><button onclick="window.ctLock()" style="padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">' + (lock ? '🔒 수정하기' : '🔓 수정 완료') + '</button>'
       + '<button onclick="window.ctDel()" style="padding:5px 12px;border-radius:14px;border:1px solid #FECACA;background:#fff;color:#B91C1C;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">삭제</button>' : '')
     + '</div></div>';
   if (!_CTS.sel) {
@@ -2106,7 +2106,7 @@ function updTStats() {
     if(rm){rm.textContent=`${st.b}\n${st.m}`;rm.style.color=TC(r);}
     if(scv) scv.textContent = c>0?(k/c*100).toFixed(1)+'%':'0.0%';
     if(spr) spr.textContent = F(Math.round(s/t.members))+'원';
-    if(slf){slf.textContent=left===0?'✅ 달성!':F(left)+'원';slf.style.color=left===0?'#16A34A':'#DC2626';}
+    if(slf){slf.textContent=left===0?'달성!':F(left)+'원';slf.style.color=left===0?'#16A34A':'#DC2626';}
   });
 }
 
@@ -2155,7 +2155,7 @@ function buildRv() {
   document.getElementById('rvgrid').innerHTML = TEAMS.map(t => `
     <div class="rc">
       <div class="rtm" style="color:${t.color}">${t.name}</div>
-      <div class="rf"><label>✅ 잘한 점</label>
+      <div class="rf"><label>잘한 점</label>
         <textarea id="rv-${t.name}-good" placeholder="이번 주 잘한 점..." oninput="W._rv('${t.name}','good',this.value)">${REVIEW[t.name].good}</textarea></div>
       <div class="rf"><label>⚠ 개선할 점</label>
         <textarea id="rv-${t.name}-improve" placeholder="개선이 필요한 점..." oninput="W._rv('${t.name}','improve',this.value)">${REVIEW[t.name].improve}</textarea></div>
@@ -2176,14 +2176,13 @@ function renderNoticeBar() {
   return '';
   const txt = NOTICE.text || '';
   return `<div class="notice-bar" id="notice-bar">
-    <div class="notice-icon">📢</div>
     <div class="notice-body">
       <div class="notice-title">원장 공지사항</div>
       <div class="notice-content" id="notice-content-display" style="${NOTICE.editing?'display:none':''}">${txt||'(공지사항이 없습니다)'}</div>
       <textarea class="notice-input" id="notice-input" placeholder="공지사항을 입력하세요..." style="${NOTICE.editing?'':'display:none'}"
         oninput="W._noticeInput(this.value)">${txt}</textarea>
     </div>
-    <button class="notice-edit-btn" id="notice-edit-btn" onclick="W._noticeEdit()">${NOTICE.editing?'✅ 저장':'✏ 수정'}</button>
+    <button class="notice-edit-btn" id="notice-edit-btn" onclick="W._noticeEdit()">${NOTICE.editing?'저장':'수정'}</button>
   </div>`;
 }
 
@@ -2280,7 +2279,7 @@ function renderUnpaidList() {
   });
 
   let h = `<div class="addlist-wrap">
-    <div class="stitle" style="margin-bottom:10px">💰 미납 리스트 <span style="font-size:11px;font-weight:400;color:var(--text3)">(상담내역 결과 '미납' 자동집계)</span></div>`;
+    <div class="stitle" style="margin-bottom:10px">미납 리스트 <span style="font-size:11px;font-weight:400;color:var(--text3)">(상담내역 결과 '미납' 자동집계)</span></div>`;
   h += _unpFilterBar(unpaidByTeam);
 
   const fmtDate = d => {
@@ -2305,7 +2304,7 @@ function renderUnpaidList() {
         <th style="width:56px">날짜</th>
         <th style="width:84px">예정금액</th>
         <th style="width:340px">비고</th>
-        <th>📝 피드백</th>
+        <th>피드백</th>
         <th style="width:74px;text-align:center">처리</th>
       </tr></thead><tbody>`;
     t.members.forEach(m => {
@@ -2337,7 +2336,7 @@ function renderUnpaidList() {
     h += `</tbody></table></div>`;
   });
 
-  if (!hasAny) h += `<div style="text-align:center;padding:32px;color:var(--text3);font-size:13px">${(_UNP.team||_UNP.mem) ? '선택한 조건에 맞는 미납 항목이 없어요' : '미납 항목이 없습니다 ✅'}</div>`;
+  if (!hasAny) h += `<div style="text-align:center;padding:32px;color:var(--text3);font-size:13px">${(_UNP.team||_UNP.mem) ? '선택한 조건에 맞는 미납 항목이 없어요' : '미납 항목이 없습니다'}</div>`;
   h += `</div>`;
   return h;
 }
@@ -2443,7 +2442,7 @@ function renderAddListTab() {
 
   let h = `<div class="addlist-wrap">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-      <div class="stitle" style="margin:0">📋 추가 리스트</div>
+      <div class="stitle" style="margin:0">추가 리스트</div>
       <div style="display:flex;gap:6px">
         <button onclick="window._alFilter='all';W._bst('추가리스트')"
           style="padding:5px 14px;font-size:12px;font-weight:700;border-radius:7px;cursor:pointer;
@@ -2478,7 +2477,7 @@ function renderAddListTab() {
     h += `<div class="unpaid-team-block" style="margin-bottom:14px">
       <div class="unpaid-team-hdr" style="background:${t.color};display:flex;align-items:center;justify-content:space-between">
         <span>${t.name} <span style="font-size:12px;font-weight:400;opacity:.9;margin-left:8px">${filledRows.length}건 · 합계 ${F(totalAmt)}원</span></span>
-        <button onclick="W._alResetTeam('${t.name}');event.stopPropagation()" style="font-size:11px;padding:3px 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);color:#fff;cursor:pointer">🔄 초기화</button>
+        <button onclick="W._alResetTeam('${t.name}');event.stopPropagation()" style="font-size:11px;padding:3px 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);color:#fff;cursor:pointer">초기화</button>
       </div>
       <div style="overflow-x:auto">
       <table class="addlist-tbl">
@@ -3254,7 +3253,7 @@ function renderConsult(searchKw='') {
         style="padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;color:var(--text);background:var(--bg2)">
       ${isPast ? '<span style="font-size:11px;padding:4px 10px;background:#F1F5F9;color:#64748B;border-radius:6px;font-weight:600">읽기 전용</span>' : '<button onclick="W._cad()" style="padding:6px 14px;border-radius:7px;font-size:12px;font-weight:700;background:var(--accent);color:#fff;border:none;cursor:pointer;white-space:nowrap">+ 날짜 추가</button>'}
     </div>
-    <input class="search-inp" type="text" placeholder="🔍 학생이름 / 과목 / 멘토 검색..."
+    <input class="search-inp" type="text" placeholder="학생이름 / 과목 / 멘토 검색..."
       value="${searchKw}" oninput="W._csearchDebounce(this.value)" id="consult-search">
     ${kw ? `<button class="search-clear" onclick="W._csearch('')">✕ 초기화</button>
     <span class="search-result-cnt">${matched.length}건 검색됨</span>` : ''}
@@ -3300,7 +3299,7 @@ function renderConsult(searchKw='') {
     return h;
   }
   if(kw && matched.length === 0) {
-    h += `<div style="text-align:center;padding:40px;color:var(--text3);font-size:14px">검색 결과가 없어요 🔍</div>`;
+    h += `<div style="text-align:center;padding:40px;color:var(--text3);font-size:14px">검색 결과가 없어요</div>`;
     return h;
   }
 
@@ -3395,9 +3394,9 @@ function showDep() {
 
   document.getElementById('dc').innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-      <span style="font-size:16px;font-weight:900;color:var(--text)">💵 입금 파악 · ${today}</span>
+      <span style="font-size:16px;font-weight:900;color:var(--text)">입금 파악 · ${today}</span>
       <span style="font-size:11px;color:var(--text3)">09:30 / 15:30 기준</span>
-      <button onclick="W._depReset('${today}')" style="padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;cursor:pointer">🔄 초기화</button>
+      <button onclick="W._depReset('${today}')" style="padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;cursor:pointer">초기화</button>
     </div>
     <div class="dep-layout">
       <div>${depLeftHtml}</div>
@@ -3441,7 +3440,7 @@ function renderDepLeft(today) {
 
   let h = `<div class="dep-panel" id="dep-panel-left">
     <div class="dep-panel-hdr" style="background:#1A2340">
-      <span>📊 일별 입금 파악</span>
+      <span>일별 입금 파악</span>
       <span style="font-size:11px;font-weight:400;opacity:.8">완료 <b style="font-family:'Roboto',monospace">${F(total완)}</b> · 남은 <b style="font-family:'Roboto',monospace">${F(total남)}</b> · 출근 ${total출}/${TM}</span>
     </div>
     <div style="overflow-x:auto">
@@ -3545,15 +3544,15 @@ function renderSchPanel(date, type) {
 
   let h = `<div class="dep-panel" id="${panelId}">
     <div class="dep-panel-hdr" style="background:${hdrColor};display:flex;align-items:center;justify-content:space-between">
-      <span>${type==='금일'?'📅':'📆'} ${type} 예정건</span>
-      <button onclick="W._schReset('${type}')" style="font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);color:#fff;cursor:pointer">🔄 초기화</button>
+      <span>${type} 예정건</span>
+      <button onclick="W._schReset('${type}')" style="font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);color:#fff;cursor:pointer">초기화</button>
     </div>
     <div class="sch-summary" style="padding:9px 16px;background:${type==='금일'?'#EFF4FF':'#F5F3FF'};border-bottom:2px solid ${type==='금일'?'#93C5FD':'#C4B5FD'};display:flex;gap:16px;align-items:center;flex-wrap:wrap">
       <span style="font-size:13px;font-weight:900;color:${hdrColor};background:${type==='금일'?'#DBEAFE':'#EDE9FE'};padding:3px 10px;border-radius:20px">${filledRows.length}건</span>
       <span style="font-size:22px;font-weight:900;font-family:'Roboto',monospace;color:${hdrColor}">${F(totalAmt)}<span style="font-size:13px">원</span></span>
       ${type==='금일' ? `
       <span style="font-size:11px;color:#666;margin-left:4px">|</span>
-      <span style="font-size:12px;font-weight:700;color:#16A34A">✅ 완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannapAmt)}</b>원</span>
+      <span style="font-size:12px;font-weight:700;color:#16A34A">완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannapAmt)}</b>원</span>
       <span style="font-size:12px;font-weight:700;color:#6B7280">⬜ 미납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(minapAmt)}</b>원</span>
       ` : ''}
       <span style="font-size:11px;color:var(--text3);margin-left:auto">전체 ${rows.length}행</span>
@@ -3666,14 +3665,13 @@ function showStaff() {
   document.getElementById('dc').style.display = 'none';
 
   const nav = `<div class="staff-nav">
-    <button class="staff-tab${staffTab==='업무량'?' on':''}" onclick="W._stab('업무량')">📝 업무량</button>
-    <button class="staff-tab${staffTab==='대체휴무'?' on':''}" onclick="W._stab('대체휴무')">🗓 대체휴무</button>
+    <button class="staff-tab${staffTab==='업무량'?' on':''}" onclick="W._stab('업무량')">업무량</button>
+    <button class="staff-tab${staffTab==='대체휴무'?' on':''}" onclick="W._stab('대체휴무')">대체휴무</button>
   </div>`;
   let content = '';
   try {
     if (staffTab==='업무량') content = renderWorkload();
     else if (staffTab==='대체휴무') content = `<div style="text-align:center;padding:60px 20px;color:var(--text3)">
-      <div style="font-size:40px;margin-bottom:12px">🗓</div>
       <div style="font-size:16px;font-weight:700;color:var(--text2);margin-bottom:6px">대체휴무 기능</div>
       <div style="font-size:13px">준비 중입니다</div>
     </div>`;
@@ -3711,9 +3709,9 @@ function renderDeposit() {
   const total14 = TM_CFG.reduce((s,t)=>s+teamSum[t.name].출근14,0);
 
   let h = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-    <span style="font-size:15px;font-weight:900;color:var(--text)">📅 ${today} 입금 파악</span>
+    <span style="font-size:15px;font-weight:900;color:var(--text)">${today} 입금 파악</span>
     <span style="font-size:11px;color:var(--text3)">09:30 / 15:30 수정</span>
-    <button onclick="W._depReset('${today}')" style="padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;cursor:pointer">🔄 초기화</button>
+    <button onclick="W._depReset('${today}')" style="padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;cursor:pointer">초기화</button>
     <div style="margin-left:auto;display:flex;gap:16px;font-size:12px;font-weight:700;flex-wrap:wrap">
       <span style="color:var(--green)">완료 ${F(total완)}</span>
       <span style="color:var(--gold)">남은 ${F(total남)}</span>
@@ -3807,7 +3805,7 @@ function renderDeposit() {
   });
 
   h += `<tr style="background:#0F172A;color:#fff">
-    <td colspan="2" style="font-weight:900;padding-left:12px;font-size:13px">🏁 전체</td>
+    <td colspan="2" style="font-weight:900;padding-left:12px;font-size:13px">전체</td>
     <td style="font-family:'Roboto',monospace;font-size:11px;color:#6EE7B7;text-align:right;padding-right:5px">${F(total완)}</td>
     <td style="font-family:'Roboto',monospace;font-size:11px;color:#FCD34D;text-align:right;padding-right:5px">${F(total남)}</td>
     <td style="font-family:'Roboto',monospace;font-size:11px;color:#93C5FD;font-weight:900;text-align:right;padding-right:5px">${F(total완+total남)}</td>
@@ -3843,7 +3841,7 @@ function renderWorkload() {
 
   let h = `<div class="wl-wrap">
     <div class="wl-week-nav">
-      <span class="wl-week-lbl">📝 주간 업무량</span>
+      <span class="wl-week-lbl">주간 업무량</span>
       ${weekKeys.map((k,i)=>`<button class="wl-week-btn${k===wlWeek?' on':''}" onclick="W._wlWeek('${k}')">${weekLabels[i]}</button>`).join('')}
       <span style="font-size:11px;color:var(--text3);margin-left:4px">${wlWeek} 주 시작</span>
     </div>
@@ -4066,7 +4064,7 @@ window.showBlog = function showBlog() {
                       style="flex:1;min-width:0;font-size:10px;color:#2563EB;text-decoration:none;
                              white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;
                              padding:3px 6px;border:1px solid #86EFAC;border-radius:4px;background:#F0FDF4;line-height:1.5">
-                      🔗 ${domain}
+                      ${domain}
                     </a>
                     <button onclick="W._blogUrlEdit('${wKey}','${m}','${d.ds}',${idx},this)"
                       title="수정"
@@ -4134,7 +4132,7 @@ window.showLinks = function showLinks() {
   const links = Array.isArray(LINKS) ? LINKS : Object.values(LINKS || {});
 
   let h = `<div style="padding:20px;max-width:1200px">
-    <div style="font-size:17px;font-weight:900;color:var(--text);margin-bottom:4px">🔗 링크모음</div>
+    <div style="font-size:17px;font-weight:900;color:var(--text);margin-bottom:4px">링크모음</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:16px">자주 쓰는 시트·문서·사이트 링크를 모아두세요. 왼쪽 ≡ 핸들을 드래그해 순서를 변경할 수 있어요.</div>
 
     <!-- 추가 폼 -->
@@ -4514,7 +4512,7 @@ window.W = {
       <span style="font-size:13px;font-weight:900;color:${hdrColor};background:${bg};padding:3px 10px;border-radius:20px">${filled}건</span>
       <span style="font-size:22px;font-weight:900;font-family:'Roboto',monospace;color:${hdrColor}">${F(total)}<span style="font-size:13px">원</span></span>
       ${type==='금일' ? `<span style="font-size:11px;color:#666;margin-left:4px">|</span>
-      <span style="font-size:12px;font-weight:700;color:#16A34A">✅ 완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannap)}</b>원</span>
+      <span style="font-size:12px;font-weight:700;color:#16A34A">완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannap)}</b>원</span>
       <span style="font-size:12px;font-weight:700;color:#6B7280">⬜ 미납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(minap)}</b>원</span>` : ''}
       <span style="font-size:11px;color:var(--text3);margin-left:auto">전체 ${rows.length}행</span>`;
   },
@@ -4617,7 +4615,7 @@ window.W = {
       if (sumEl) {
         sumEl.innerHTML = `<span style="font-size:13px;font-weight:900;color:${hdrColor};background:${type==='금일'?'#DBEAFE':'#EDE9FE'};padding:3px 10px;border-radius:20px">${filled}건</span>
           <span style="font-size:22px;font-weight:900;font-family:'Roboto',monospace;color:${hdrColor}">${F(total)}<span style="font-size:13px">원</span></span>
-          ${type==='금일'?`<span style="font-size:11px;color:#666;margin-left:4px">|</span><span style="font-size:12px;font-weight:700;color:#16A34A">✅ 완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannap)}</b>원</span><span style="font-size:12px;font-weight:700;color:#6B7280"> ⬜ 미납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(minap)}</b>원</span>`:''}
+          ${type==='금일'?`<span style="font-size:11px;color:#666;margin-left:4px">|</span><span style="font-size:12px;font-weight:700;color:#16A34A">완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannap)}</b>원</span><span style="font-size:12px;font-weight:700;color:#6B7280"> ⬜ 미납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(minap)}</b>원</span>`:''}
           <span style="font-size:11px;color:var(--text3);margin-left:auto">전체 ${rows.length}행</span>`;
       }
     }
@@ -4657,7 +4655,7 @@ window.W = {
           const hdrColor = type==='금일' ? '#2563EB' : '#7C3AED';
           sumEl.innerHTML = `<span style="font-size:13px;font-weight:900;color:${hdrColor};background:${type==='금일'?'#DBEAFE':'#EDE9FE'};padding:3px 10px;border-radius:20px">${filled}건</span>
             <span style="font-size:22px;font-weight:900;font-family:'Roboto',monospace;color:${hdrColor}">${F(total)}<span style="font-size:13px">원</span></span>
-            ${type==='금일'?`<span style="font-size:11px;color:#666;margin-left:4px">|</span><span style="font-size:12px;font-weight:700;color:#16A34A">✅ 완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannap2)}</b>원</span><span style="font-size:12px;font-weight:700;color:#6B7280"> ⬜ 미납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(minap2)}</b>원</span>`:''}
+            ${type==='금일'?`<span style="font-size:11px;color:#666;margin-left:4px">|</span><span style="font-size:12px;font-weight:700;color:#16A34A">완납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(wannap2)}</b>원</span><span style="font-size:12px;font-weight:700;color:#6B7280"> ⬜ 미납 <b style="font-family:'Roboto',monospace;font-size:14px">${F(minap2)}</b>원</span>`:''}
             <span style="font-size:11px;color:var(--text3);margin-left:auto">전체 ${rows.length}행</span>`;
         }
       }, 220);
@@ -5046,14 +5044,14 @@ window.W = {
     if (NOTICE.editing) {
       if(disp) disp.style.display='none';
       if(inp) { inp.style.display=''; inp.focus(); }
-      if(btn) btn.textContent='✅ 저장';
+      if(btn) btn.textContent='저장';
     } else {
       const txt = document.getElementById('notice-input')?.value || '';
       NOTICE.text = txt;
       set(rNotice, {text: txt});
       if(disp) { disp.textContent = txt||'(공지사항이 없습니다)'; disp.style.display=''; }
       if(inp) inp.style.display='none';
-      if(btn) btn.textContent='✏ 수정';
+      if(btn) btn.textContent='수정';
     }
   },
   _noticeInput(val) { NOTICE.text = val; },
@@ -5131,8 +5129,8 @@ window.W = {
   },
   _cp() {
     navigator.clipboard.writeText(document.getElementById('mbox').textContent).then(()=>{
-      const b=document.getElementById('cpbtn'); b.textContent='✅ 복사됨!'; b.classList.add('done');
-      setTimeout(()=>{b.textContent='📋 복사';b.classList.remove('done');},2000);
+      const b=document.getElementById('cpbtn'); b.textContent='복사됨!'; b.classList.add('done');
+      setTimeout(()=>{b.textContent='복사';b.classList.remove('done');},2000);
     });
   },
 };
@@ -5192,7 +5190,7 @@ window.showRvStat = function showRvStat() {
 
   // 조건 배너
   h += '<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:8px 14px;margin-bottom:12px;font-size:11px;color:#1D4ED8;font-weight:700">';
-  h += '⭐ 네이버 리뷰 3개 이상 필수 &nbsp;|&nbsp; 💾 저장 필수 &nbsp;|&nbsp; 🔔 알림받기 필수';
+  h += '네이버 리뷰 3개 이상 필수 &nbsp;|&nbsp; 저장 필수 &nbsp;|&nbsp; 알림받기 필수';
   h += '<span style="font-weight:400;color:#6B7280;margin-left:8px">('+period+')</span></div>';
 
   // 테이블
@@ -5636,7 +5634,7 @@ const MANUAL_DATA = [
 <tr><td>게임그래픽 취업 후기</td><td>게임그래픽 비전공자도 취업 가능한가요?</td></tr>
 </tbody></table>
 </div>
-<h4>✅ 발행 전 필수 체크리스트</h4>
+<h4>발행 전 필수 체크리스트</h4>
 <div class="m-box m-green">
 • 제목이 실제 사용자가 AI에게 물어볼 법한 질문 형태인가?<br>
 • 첫 문단에 핵심 답변이 포함되어 있는가?<br>
@@ -5677,7 +5675,7 @@ const MANUAL_DATA = [
     chapters: [
       {
         title: '게임기획 과정',
-        content: `<h3>🎮 게임기획 과정</h3>
+        content: `<h3>게임기획 과정</h3>
 <p>게임기획은 아이디어를 구체화하여 개발 설계도를 그리는 뇌와 같은 영역입니다. 논리적 사고, 분석력, 문서 작성 능력이 핵심으로 비전공자·인문학 전공 학생들에게 인기가 높습니다.</p>
 <h4>12개월 커리큘럼</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>학습 주제</th><th>상세 내용</th></tr></thead><tbody>
@@ -5685,7 +5683,7 @@ const MANUAL_DATA = [
 <tr><td>5~8개월</td><td>콘텐츠, 레벨디자인, 수치 밸런싱</td><td>맵 구조 설계, Excel 성장/전투 시뮬레이션 테이블, BM 경제 설계</td></tr>
 <tr><td>9~12개월</td><td>역기획서 및 포트폴리오 패키징</td><td>실제 출시작 분석·역기획서 완성, 모의 면접 및 최종 기획서 디벨롭</td></tr>
 </tbody></table></div>
-<h4>💡 상담 가이드</h4>
+<h4>상담 가이드</h4>
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "게임을 단순히 좋아하셔서 기획을 알아보시는 건가요? 아니면 직접 만들어보고 싶은 아이디어가 있으신가요?"<br>
 • "게임기획자가 구체적으로 무슨 일을 하고, 어떤 문서를 작성하는지 보신 적이 있으신가요?"</div>
@@ -5703,7 +5701,7 @@ const MANUAL_DATA = [
       },
       {
         title: '게임프로그래밍 과정',
-        content: `<h3>💻 게임프로그래밍 과정</h3>
+        content: `<h3>게임프로그래밍 과정</h3>
 <p>게임 개발의 뼈대와 작동 알고리즘을 코딩하는 영역입니다. 완전 비전공자(기초 언어부터)부터 컴퓨터공학 전공자(실전 포트폴리오 완성)까지 다양한 타겟을 지닙니다.</p>
 <h4>12개월 커리큘럼</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>학습 주제</th><th>상세 내용</th></tr></thead><tbody>
@@ -5711,7 +5709,7 @@ const MANUAL_DATA = [
 <tr><td>5~8개월</td><td>DirectX, C# & 유니티</td><td>3D 선형대수학, DirectX 렌더링, C# 심화, 유니티 모바일 2D/3D 게임 완성</td></tr>
 <tr><td>9~12개월</td><td>언리얼 & 팀 프로젝트</td><td>Unreal C++ 프로그래밍, 대형 프로젝트 최적화, 네트워크 소켓 프로그래밍</td></tr>
 </tbody></table></div>
-<h4>💡 상담 가이드</h4>
+<h4>상담 가이드</h4>
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "C언어나 파이썬 같은 코딩을 조금이라도 다뤄보신 적이 있으신가요?"<br>
 • "유니티(C#)와 언리얼(C++) 엔진의 차이점을 들어보셨나요?"</div>
@@ -5720,7 +5718,7 @@ const MANUAL_DATA = [
       },
       {
         title: '게임원화 과정',
-        content: `<h3>🎨 게임원화 과정</h3>
+        content: `<h3>게임원화 과정</h3>
 <p>게임의 첫인상과 비주얼 아이덴티티를 구축하는 캐릭터/배경 디자인 설계 과정입니다. 태블릿 입문자부터 웹디자인/순수미술 전공자 중 게임계열 이직을 꿈꾸는 학생들까지 포괄합니다.</p>
 <h4>12개월 커리큘럼</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>학습 주제</th><th>상세 내용</th></tr></thead><tbody>
@@ -5728,7 +5726,7 @@ const MANUAL_DATA = [
 <tr><td>5~8개월</td><td>캐주얼·반실사 캐릭터 콘셉트 디자인</td><td>SD캐릭터·모바일RPG용 캐릭터 삼면도 설계, 디테일 장비/복식 설계</td></tr>
 <tr><td>9~12개월</td><td>포트폴리오 북 고도화</td><td>캐릭터 최종 삼면도 시트, 기능 분할 기획 일러스트, 포트폴리오 북 완성</td></tr>
 </tbody></table></div>
-<h4>💡 상담 가이드</h4>
+<h4>상담 가이드</h4>
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "평소에 타블렛을 이용한 디지털 드로잉을 해보신 적이 있으신가요?"<br>
 • "목표로 하는 게임 그림체 스타일(캐주얼/반실사/실사)이 어떻게 되시나요?"</div>
@@ -5737,7 +5735,7 @@ const MANUAL_DATA = [
       },
       {
         title: '게임그래픽(3D) 과정',
-        content: `<h3>🖥️ 게임그래픽(3D) 과정</h3>
+        content: `<h3>게임그래픽(3D) 과정</h3>
 <p>2D 원화를 기반으로 3D 가상 공간 속 캐릭터와 월드를 가공하는 입체 설계 영역입니다. 조소/산업디자인 전공자 등 공간 지각 능력이 뛰어난 사람에게 유리하며, 취업률이 가장 높은 직군 중 하나입니다.</p>
 <h4>12개월 커리큘럼</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>학습 주제</th><th>상세 내용</th></tr></thead><tbody>
@@ -5745,7 +5743,7 @@ const MANUAL_DATA = [
 <tr><td>5~8개월</td><td>ZBrush 하이폴리곤 & 노멀맵 텍스처링</td><td>ZBrush 조형, 하이폴→로우폴 토폴로지, Substance Painter PBR 리얼 질감</td></tr>
 <tr><td>9~12개월</td><td>Biped 리깅, 애니메이션 & 엔진 연동</td><td>뼈대 리깅, 대기/공격/달리기 모션 시퀀스, 최종 엔진 임포트</td></tr>
 </tbody></table></div>
-<h4>💡 상담 가이드</h4>
+<h4>상담 가이드</h4>
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "3D Max나 블렌더 같은 모델링 프로그램을 접해보신 적이 있으신가요?"<br>
 • "모델러·애니메이터·이펙터 중 어떤 직무에 끌리시나요?"</div>
@@ -5754,7 +5752,7 @@ const MANUAL_DATA = [
       },
       {
         title: '웹툰 과정',
-        content: `<h3>📚 웹툰 과정</h3>
+        content: `<h3>웹툰 과정</h3>
 <p>모바일 최적화 스크롤 연출과 트렌디한 작화를 습득하여, 정식 연재 작가 및 전문 어시스턴트로 데뷔하는 교육 프로그램입니다.</p>
 <h4>12개월 커리큘럼</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>학습 주제</th><th>상세 내용</th></tr></thead><tbody>
@@ -5762,7 +5760,7 @@ const MANUAL_DATA = [
 <tr><td>5~8개월</td><td>스크롤 연출 콘티 & 스케치업 3D 배경</td><td>시선 유도 컷 프레임, 스케치업 3D 모델링 연동, 배경 광원 보정</td></tr>
 <tr><td>9~12개월</td><td>본편 1~3화 원고 및 투고 패키징</td><td>에이전시·플랫폼 투고용 포트폴리오 (본편 원고 + 캐릭터 시트 + 기획안) 완성</td></tr>
 </tbody></table></div>
-<h4>💡 상담 가이드</h4>
+<h4>상담 가이드</h4>
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "어떤 장르(로맨스·판타지·일상물)를 타겟으로 기획하고 계신가요?"<br>
 • "1인 작가로 모두 가져가고 싶으신가요, 아니면 어시스턴트·채색 작가로 데뷔하고 싶으신가요?"</div>
@@ -5771,7 +5769,7 @@ const MANUAL_DATA = [
       },
       {
         title: '웹소설 과정',
-        content: `<h3>✍️ 웹소설 과정</h3>
+        content: `<h3>웹소설 과정</h3>
 <p>모바일 독자층의 빠른 호흡과 웹소설 시장 특유의 클리셰를 공략하여, 기획부터 플랫폼 연재 계약까지 마스터하는 작가 양성 과정입니다.</p>
 <h4>12개월 커리큘럼</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>학습 주제</th><th>상세 내용</th></tr></thead><tbody>
@@ -5779,7 +5777,7 @@ const MANUAL_DATA = [
 <tr><td>5~8개월</td><td>장기 레이스 롱 플롯 & 시놉시스 기획</td><td>사이다/고구마 전략, 100화 마스터 플롯, 출판 투고용 시놉시스 완성</td></tr>
 <tr><td>9~12개월</td><td>실전 연재 1권(25화) & 에이전시 계약</td><td>화당 5,000자 모바일 라이팅, 자유연재 피드백 퇴고, CP사 계약</td></tr>
 </tbody></table></div>
-<h4>💡 상담 가이드</h4>
+<h4>상담 가이드</h4>
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "카카오페이지나 네이버시리즈에서 탐독하시는 최애 소설 장르가 어떻게 되시나요?"<br>
 • "웹소설이 일반 문학 소설과 구조적으로 어떤 차이가 있는지 느껴보셨나요?"</div>
@@ -5788,9 +5786,9 @@ const MANUAL_DATA = [
       },
       {
         title: '게임/웹툰 팀프로젝트 과정',
-        content: `<h3>🤝 게임/웹툰 팀프로젝트 과정 (3개월 집중)</h3>
+        content: `<h3>게임/웹툰 팀프로젝트 과정 (3개월 집중)</h3>
 <p>단과 과정을 마치고 취업을 앞둔 수강생들이 팀을 이루어 실무 파이프라인을 경험하며 '협업 커뮤니케이션 능력'과 '최종 결과물 출시'를 이뤄내는 3개월 집중 완성 과정입니다.</p>
-<h4>🎮 게임개발 팀프로젝트</h4>
+<h4>게임개발 팀프로젝트</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>상세 내용</th></tr></thead><tbody>
 <tr><td>1개월차</td><td>팀 빌딩 및 프로토타이핑 → GitHub/Trello 기반 마일스톤 문서</td></tr>
 <tr><td>2개월차</td><td>메인 프로덕션 및 콘텐츠 결합 → Alpha/Beta 테스트 빌드 완성</td></tr>
@@ -5799,7 +5797,7 @@ const MANUAL_DATA = [
 <div class="m-box m-blue"><strong>오프닝 질문</strong><br>
 • "플레이 가능한 최종 빌드가 있으신가요?"<br>
 • "타 직군과 소통하며 갈등을 해결하고 게임을 끝까지 완성해 본 경험이 있으신가요?"</div>
-<h4>📚 웹툰 팀프로젝트</h4>
+<h4>웹툰 팀프로젝트</h4>
 <div class="m-table"><table><thead><tr><th>단계</th><th>상세 내용</th></tr></thead><tbody>
 <tr><td>1개월차</td><td>PD·글·그림·채색 매칭, 시놉시스·캐릭터시트·1화 콘티 완성</td></tr>
 <tr><td>2개월차</td><td>분업 시스템 가동: 콘티→선화→3D배경→채색 파이프라인</td></tr>
@@ -5831,8 +5829,8 @@ const MANUAL_DATA = [
 <h4>② 컨택 결과별 세부 접근법</h4>
 <div class="m-box m-blue"><strong>상담완료 DB 리컨택 표준 오프닝</strong><br>"안녕하세요 OOO님! 저희 SBS게임학원에서 진로 교육 상담 도와드렸던 담당 멘토 OOO입니다. 상담 기록 받으신 분들 한정으로 만족도 피드백 수렴과 신학기 특강 개편 안내를 짧게 드리고 있어서요. 간단히 3분 정도만 피드백 괜찮으실까요?"</div>
 <div class="m-box m-gray"><strong>미등록 원인 진단 양자택일 유도 질문</strong><br>"그때 정말 관심 있게 잘 들으셨는데, 최종적으로 수강 진행까지 이어지지 못했던 사유가 스케줄·통학 시간 조율 문제가 크셨나요? 아니면 실질적인 수강 예산 부담 때문이 크셨나요?"</div>
-<div class="m-box m-gray"><strong>⏰ 시간/스케줄 조율 실패 시</strong><br>"이번 분기 개편으로 평일 아침 이른 반부터 직장인 야간 퇴근길 클래스, 주말 핵심 집중반까지 개설 선택지가 3배 이상 대폭 넓어졌습니다. 주말과 평일 저녁 중 현재 어느 쪽이 더 여유로우신가요?"</div>
-<div class="m-box m-gray"><strong>💸 수강료/금액 고민 시</strong><br>"이번 한정으로 '원장 장학 지원 혜택' 및 특별 할인 코드가 신규 발행되었습니다. 혹시 현재 구직 중이신지 아니면 학생이신지 다시 한 번 상황 체크해 봐도 괜찮을까요?"</div>
+<div class="m-box m-gray"><strong>시간/스케줄 조율 실패 시</strong><br>"이번 분기 개편으로 평일 아침 이른 반부터 직장인 야간 퇴근길 클래스, 주말 핵심 집중반까지 개설 선택지가 3배 이상 대폭 넓어졌습니다. 주말과 평일 저녁 중 현재 어느 쪽이 더 여유로우신가요?"</div>
+<div class="m-box m-gray"><strong>수강료/금액 고민 시</strong><br>"이번 한정으로 '원장 장학 지원 혜택' 및 특별 할인 코드가 신규 발행되었습니다. 혹시 현재 구직 중이신지 아니면 학생이신지 다시 한 번 상황 체크해 봐도 괜찮을까요?"</div>
 <h4>③ COD 신규 (가등록 / 결제 대기생)</h4>
 <div class="m-box m-blue">⚠️ COD 대상은 절대 변명·설득 금지. 기존에 막혔던 스케줄이나 부담감을 '쪼개서' 가볍게 덜어주는 전략을 사용하세요.</div>
 <div class="m-box m-gray"><strong>COD 오프닝</strong><br>"OOO님, 이전에 상담받고 수강신청 못하셨던 분들께 연락드리고 있어요. 이번에 짧은 단기간 이벤트 진행 중인데, 상담받으셨던 분만 해당되어서 가벼운 마음으로 안내 차 연락드렸습니다."</div>
@@ -5884,9 +5882,9 @@ const MANUAL_DATA = [
 "안녕하세요 OOO님! 저희 SBS게임학원에서 진로 교육 상담 도와드렸던 담당 멘토 OOO입니다. 상담 기록 받으신 분들 한정으로 만족도 피드백 수렴과 신학기 특강 개편 안내를 짧게 드리고 있어서요. 간단히 3분 정도만 피드백 괜찮으실까요?"</div>
 <div class="m-box m-gray"><strong>미등록 원인 진단 질문</strong><br>
 "그때 정말 관심 있게 잘 들으셨는데, 최종적으로 수강 진행까지 이어지지 못했던 사유가 스케줄·통학 문제가 크셨나요? 아니면 수강 예산 부담 때문이 크셨나요?"</div>
-<div class="m-box m-gray"><strong>⏰ 시간/스케줄 조율 실패 시</strong><br>
+<div class="m-box m-gray"><strong>시간/스케줄 조율 실패 시</strong><br>
 "이번 분기 개편으로 평일 아침 이른 반부터 직장인 야간 퇴근길 클래스, 주말 핵심 집중반까지 개설 선택지가 3배 이상 대폭 넓어졌습니다. 주말과 평일 저녁 중 현재 어느 쪽이 더 여유로우신가요?"</div>
-<div class="m-box m-gray"><strong>💸 수강료/금액 고민 시</strong><br>
+<div class="m-box m-gray"><strong>수강료/금액 고민 시</strong><br>
 "이번 한정으로 '원장 장학 지원 혜택' 및 특별 할인 코드가 신규 발행되었습니다. 혹시 현재 구직 중이신지 아니면 학생이신지 상황 체크해 봐도 괜찮을까요?"</div>
 <h4>COD 신규 (가등록 / 결제 대기생)</h4>
 <div class="m-box m-blue">⚠️ COD 대상은 절대 변명·설득 금지. 기존에 막혔던 스케줄이나 부담감을 '쪼개서' 가볍게 덜어주는 전략 사용.</div>
@@ -5940,12 +5938,12 @@ const MANUAL_DATA = [
         title: '채팅 상담의 정석',
         content: `<h3>채팅 상담의 정석</h3>
 <h4>아마추어 vs 프로 설계자</h4>
-<div class="m-box m-gray"><strong>❌ 아마추어 채팅 상담의 4대 함정</strong><br>
+<div class="m-box m-gray"><strong>아마추어 채팅 상담의 4대 함정</strong><br>
 1. 대안 없는 거절: "지금은 그 반이 마감되었습니다. 수고하세요."<br>
 2. 단순 단가표 전락: "C++ 과정은 한 달 수강료가 35만 원입니다."<br>
 3. 고객 니즈 파악 실패: "필기 안 하시면 수업 못 듣고 낙오하십니다."<br>
 4. 무책임한 골든타임 방치: "제가 지금 퇴근해서 시스템 스케줄을 볼 수 없네요."</div>
-<div class="m-box m-blue"><strong>🚀 프로 설계자의 소통 수칙</strong><br>
+<div class="m-box m-blue"><strong>프로 설계자의 소통 수칙</strong><br>
 1. 목적성 탐색 우선: 수강료 질문 시 "어떤 수강 방향으로 준비 예정이신가요?" 역질문<br>
 2. 데드라인 강제 확보: "언제까지 포트폴리오를 제출하거나 이직 매칭하셔야 하나요?"<br>
 3. 수치화된 레벨 진단: "현재 실력을 10점 만점에 몇 점이라고 주관적으로 생각하시나요?"</div>
@@ -5998,7 +5996,7 @@ const MANUAL_DATA = [
 <strong>→ 책임을 나누고 싶은 겁니다. 부모님은 그 핑계입니다.</strong><br>
 여기서 재설득하면 책임을 혼자 지게 만드는 구도가 되어 더 막힙니다.
 </div>
-<h4>✅ 작동하는 질문 3가지</h4>
+<h4>작동하는 질문 3가지</h4>
 <div class="m-box m-gray">
 <strong>질문 1. "그럼 OOO님은 마음에 드시는 거죠?"</strong><br>
 <span style="font-size:12px;color:var(--text3)">→ 자기 표현 일관성(Self-consistency) 활용. "네"라고 답하는 순간 스스로 긍정적 입장을 선언한 것. 이후 번복하려면 심리적 비용이 커짐.</span>
@@ -6031,7 +6029,7 @@ const MANUAL_DATA = [
 → "네, 편하실 때 다시 여쭤봐도 될까요? 며칠 후에 한 번 연락드려도 될까요?"<br>
 다음 접점만 만들면 됨. 오늘 끝내려 하면 오늘 끝남.
 </div>
-<h4>❌ 실전에서 자주 하는 실수</h4>
+<h4>실전에서 자주 하는 실수</h4>
 <div class="m-table"><table><thead><tr><th>실수</th><th>왜 안 되나</th><th>대신 이렇게</th></tr></thead><tbody>
 <tr><td>"부모님이랑 같이 오시면 어떨까요?" (바로 제안)</td><td>일정 잡기 어렵다는 핑계로 연락 끊김</td><td>질문 3번 먼저, 자연스럽게 흘러가면 그때 제안</td></tr>
 <tr><td>"정말 좋은 과정이에요" (재설득)</td><td>이미 설명 다 들은 고객 → 압박감</td><td>질문으로 고객이 스스로 말하게</td></tr>
@@ -6854,11 +6852,11 @@ function _blogYSum(items) {
 function _blogYCard() {
   const Y = _blogYList();
   const ip = 'border:1px solid var(--border);border-radius:6px;padding:3px 6px;font:inherit;font-size:11.5px;background:#fff';
-  let h = '<div id="bk-ycard" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14px">📌 어제(' + Y.label + ') 발행 글 상위노출 체크</b><span id="bk-ysum" style="display:flex;gap:6px;flex-wrap:wrap">' + _blogYSum(Y.items) + '</span></div>';
+  let h = '<div id="bk-ycard" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b style="font-size:14px">어제(' + Y.label + ') 발행 글 상위노출 체크</b><span id="bk-ysum" style="display:flex;gap:6px;flex-wrap:wrap">' + _blogYSum(Y.items) + '</span></div>';
   const pend = Y.items.filter(x => _rkParse(x.u.rank) === '');
   if (!Y.items.length || !pend.length) {
-    const msg = !Y.items.length ? '어제 발행된 글이 없어요' : '✅ 체크 완료 · 순위는 아래 표에서 볼 수 있어요';
-    return '<div id="bk-ycard" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 14px;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13px">📌 어제(' + Y.label + ') 상위노출 체크</b><span id="bk-ysum" style="display:flex;gap:6px;flex-wrap:wrap">' + _blogYSum(Y.items) + '</span><span id="bk-ydone" style="font-size:12px;font-weight:700;color:' + (Y.items.length ? '#166534' : 'var(--text3)') + '">' + msg + '</span></div>';
+    const msg = !Y.items.length ? '어제 발행된 글이 없어요' : '체크 완료 · 순위는 아래 표에서 볼 수 있어요';
+    return '<div id="bk-ycard" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 14px;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13px">어제(' + Y.label + ') 상위노출 체크</b><span id="bk-ysum" style="display:flex;gap:6px;flex-wrap:wrap">' + _blogYSum(Y.items) + '</span><span id="bk-ydone" style="font-size:12px;font-weight:700;color:' + (Y.items.length ? '#166534' : 'var(--text3)') + '">' + msg + '</span></div>';
   }
   h += '<div style="display:flex;gap:10px;font-size:11px;color:var(--text3);font-weight:700;padding:2px 0"><span style="width:100px">직원</span><span style="width:200px">글 링크</span><span style="width:180px">검색 키워드</span><span style="width:60px;text-align:center">순위</span><span>결과</span></div>';
   pend.forEach(x => {
@@ -6866,7 +6864,7 @@ function _blogYCard() {
     const q = s => String(s).replace(/'/g, "\\'");
     const mk = f => 'onchange="W._blogRank(\'' + x.wk + '\',\'' + q(x.m) + '\',\'' + x.ds + '\',' + x.idx + ',\'' + f + '\',this.value,this)"';
     h += '<div data-bkrow="1" style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #F1F5F9"><span style="width:100px;font-weight:700">' + _bdEsc(x.m) + ' <small style="color:var(--text3)">' + _bdEsc(x.team) + '</small></span>'
-      + '<a href="' + _bdEsc(x.u.url) + '" target="_blank" rel="noopener" style="width:200px;font-size:11.5px;color:#2563EB;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔗 ' + _bdEsc(dom) + '</a>'
+      + '<a href="' + _bdEsc(x.u.url) + '" target="_blank" rel="noopener" style="width:200px;font-size:11.5px;color:#2563EB;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _bdEsc(dom) + '</a>'
       + '<input class="bk-in" style="width:180px;' + ip + '" placeholder="검색 키워드" value="' + _bdEsc(x.u.kw || '') + '" ' + mk('kw') + '>'
       + '<input class="bk-in" style="width:60px;text-align:center;font-weight:800;' + ip + '" placeholder="순위" value="' + _bdEsc(x.u.rank == null ? '' : x.u.rank) + '" ' + mk('rank') + '>'
       + '<span data-bkchip="1" style="padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:800;background:' + info.bg + ';color:' + info.fg + '">' + info.txt + '</span></div>';
