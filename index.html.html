@@ -1481,6 +1481,8 @@ function _ctPosterHTML(c) {
   const f = v => v ? F(N(v)) : '';
   const per = c.start && c.end ? (c.start.slice(5).replace('-','/') + ' ~ ' + c.end.slice(5).replace('-','/')) : '';
   const css = '<style>.ctp{width:1000px;max-width:100%;border:3px solid #1E3A5F;background:#fff;font-family:inherit;margin:0 auto}.ctp table{width:100%;border-collapse:collapse;font-size:17px}.ctp th{background:#DBE4F5;padding:9px;border:1px solid #fff;font-size:15px}.ctp td{padding:8px 10px;border:1px solid #fff;text-align:center}.ctp td.r{text-align:right}.ctp .tm{font-weight:900;font-size:19px}.ctp .tm small{display:block;font-size:13px;color:#475569;font-weight:700;margin-top:3px}.ctp .sep td{background:#4B5563;height:4px;padding:0}</style>';
+  if (c.type === 'weekly') return _wkPoster(c, css);
+  if (c.type === 'gen') return _gnPoster(c, css);
   let h = css + '<div class="ctp"><div style="background:linear-gradient(90deg,#1E3A5F,#2F5597);color:#fff;text-align:center;padding:16px 10px 12px"><b style="font-size:28px">' + _bdEsc(c.title||'컨테스트') + '</b>' + (per ? '<div style="font-size:15px;margin-top:5px;opacity:.9">기간 ' + per + '</div>' : '') + '</div>';
   if (c.type === 'personal') {
     const P = _ctPers(c);
@@ -1542,6 +1544,8 @@ function _ctCardHTML() {
   return act.map(([id, c], i) => _ctOneCard(c, i < act.length - 1)).join('');
 }
 function _ctOneCard(c, gap) {
+  if (c.type === 'weekly') return _wkCard(c, gap);
+  if (c.type === 'gen') return _gnCard(c, gap);
   const T = _ctTotals(c);
   const order = T.arr.slice().sort((a,b) => b.total - a.total);
   let h = '<div style="' + (c.type === 'personal' ? 'border:2px solid #3B82F6;background:linear-gradient(#EFF6FF,#fff 70%)' : 'border:2px solid #F59E0B;background:linear-gradient(#FFFBEB,#fff 70%)') + ';border-radius:12px;padding:10px 14px;min-width:0;' + (gap ? 'margin-bottom:10px' : '') + '">';
@@ -1581,12 +1585,14 @@ function renderContestPage() {
   const dis = lock ? ' disabled' : '';
   let h = '<div id="ct-body" style="padding:4px 0 40px">'
     + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:15px;margin-right:6px">컨테스트</b>'
-    + list.map(([id,c]) => '<span onclick="window.ctSel(\'' + id + '\')" style="padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (id===_CTS.sel?'#1E3A5F':'var(--border)') + ';background:' + (id===_CTS.sel?'#1E3A5F':'#fff') + ';color:' + (id===_CTS.sel?'#fff':'var(--text2)') + '">' + _bdEsc(c.title||'컨테스트') + ((c.end||'9999') < today ? ' <small style="opacity:.7">종료</small>' : '') + ' <small style="opacity:.75">' + (c.type==='personal'?'개인':'팀') + '</small></span>').join('')
+    + (function(){ const act = list.filter(([id,c]) => (c.end||'9999') >= today), past = list.filter(([id,c]) => (c.end||'9999') < today), sp = past.find(([id]) => id === _CTS.sel); return act.concat(sp ? [sp] : []).map(([id,c]) => '<span onclick="window.ctSel(\'' + id + '\')" style="padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (id===_CTS.sel?'#1E3A5F':'var(--border)') + ';background:' + (id===_CTS.sel?'#1E3A5F':'#fff') + ';color:' + (id===_CTS.sel?'#fff':'var(--text2)') + '">' + _bdEsc(c.title||'컨테스트') + ((c.end||'9999') < today ? ' <small style="opacity:.7">종료</small>' : '') + '</span>').join('') + '<span onclick="window.ctPast()" style="padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;border:1px dashed var(--border);background:#EEF1F6;color:var(--text2)">지난 컨테스트 ' + (_CTS.past ? '▴' : '▾') + ' ' + past.length + '</span>'; })()
     + '</div><div style="display:flex;gap:6px">'
-    + '<button onclick="window.ctNew(\'team\')" style="padding:5px 12px;border-radius:14px;border:none;background:#1E3A5F;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 팀 합산형</button><button onclick="window.ctNew(\'personal\')" style="padding:5px 12px;border-radius:14px;border:none;background:#2563EB;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 개인 달성형</button>'
+    + '<button onclick="window.ctBuild()" style="padding:5px 14px;border-radius:14px;border:none;background:#16A34A;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 새 컨테스트</button><button onclick="window.ctNew(\'weekly\')" style="padding:5px 12px;border-radius:14px;border:none;background:#B45309;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 주간목표형</button>'
     + (_CTS.sel ? '<button onclick="window.ctPoster()" style="padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">공지용 보기</button><button onclick="window.ctLock()" style="padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">' + (lock ? '🔒 수정하기' : '🔓 수정 완료') + '</button>'
       + '<button onclick="window.ctDel()" style="padding:5px 12px;border-radius:14px;border:1px solid #FECACA;background:#fff;color:#B91C1C;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">삭제</button>' : '')
     + '</div></div>';
+  if (_CTS.building) { sc.innerHTML = h + _gnBuilder() + '</div>'; return; }
+  if (_CTS.past) h += _ctPastTable(list.filter(([id,c]) => (c.end||'9999') < today));
   if (!_CTS.sel) {
     sc.innerHTML = h + '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:40px;text-align:center;color:var(--text3)">진행 중인 컨테스트가 없어요. [+ 새 컨테스트]로 만들어 주세요.</div></div>';
     return;
@@ -1594,9 +1600,12 @@ function renderContestPage() {
   const c = CONTEST[_CTS.sel], T = _ctTotals(c), rows = c.rows || {};
   const inp = 'width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px;background:' + (lock?'#F8FAFC':'#fff');
   const meta = (lbl, f, v, type, span) => '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;' + (span?'grid-column:span ' + span:'') + '"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:3px">' + lbl + '</div><input class="ct-in" style="' + inp + (type==='num'?';text-align:right':'') + '" ' + (type==='date'?'type="date"':'type="text"') + ' value="' + _bdEsc(type==='num' ? _ctFmt(v) : (v||'')) + '"' + dis + ' onchange="window.ctMeta(\'' + f + '\',this.value,\'' + type + '\')"></div>';
-  h += '<div style="display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:8px;margin-bottom:8px">'
-    + meta('제목', 'title', c.title, 't') + meta('시작일', 'start', c.start, 'date') + meta('종료일', 'end', c.end, 'date') + meta('포상', 'prize', c.prize, 't')
+  const _noPrize = c.type === 'weekly' || c.type === 'gen';
+  h += '<div style="display:grid;grid-template-columns:' + (_noPrize ? '3fr 1fr 1fr' : '2fr 1fr 1fr 2fr') + ';gap:8px;margin-bottom:8px">'
+    + meta('제목', 'title', c.title, 't') + meta('시작일', 'start', c.start, 'date') + meta('종료일', 'end', c.end, 'date') + (_noPrize ? '' : meta('포상', 'prize', c.prize, 't'))
     + '</div>';
+  if (c.type === 'weekly') { sc.innerHTML = h + _wkPage(c, inp, dis, lock) + '</div>'; _ctPatch(); return; }
+  if (c.type === 'gen') { sc.innerHTML = h + _gnPage(c, inp, dis, lock) + '</div>'; _ctPatch(); return; }
   if (c.type === 'personal') {
     const P = _ctPers(c);
     const th2 = 'background:#DBE4F5;padding:7px;border:1px solid #fff;font-size:12px;font-weight:700';
@@ -1644,6 +1653,8 @@ function renderContestPage() {
 }
 function _ctPatch() {
   const c = CONTEST[_CTS.sel]; if (!c) return;
+  if (c.type === 'weekly') { _ctWkPatch(c); return; }
+  if (c.type === 'gen') { _gnPatch(c); return; }
   if (c.type === 'personal') {
     const P = _ctPers(c);
     P.list.forEach((x, i) => {
@@ -1664,7 +1675,7 @@ function _ctPatch() {
   });
   const s = document.getElementById('ct-sum'); if (s) s.textContent = '지점 합계 ' + F(T.sum);
 }
-window.ctSel = function(id) { _CTS.sel = id; _CTS.unlocked = false; renderContestPage(); };
+window.ctSel = function(id) { _CTS.sel = id; _CTS.unlocked = false; _CTS.past = false; _CTS.building = false; renderContestPage(); };
 window.ctLock = function() {
   if (_CTS.unlocked) { _CTS.unlocked = false; renderContestPage(); return; }
   if (!_bdAuth()) return;
@@ -1703,6 +1714,8 @@ window.ctXDel = function(id) {
   if (!confirm('"' + (c.extra[id].name || '이 행') + '" 행을 삭제할까요?\n입력한 매출도 함께 삭제돼요.')) return;
   delete c.extra[id]; if (c.rows) delete c.rows['x_' + id];
   const upd = {}; upd['extra/' + id] = null; upd['rows/x_' + id] = null;
+  if (c.wrows) Object.keys(c.wrows).forEach(w => { if (c.wrows[w]) delete c.wrows[w]['x_' + id]; upd['wrows/' + w + '/x_' + id] = null; });
+  if (c.g) Object.keys(c.g).forEach(w => { if (c.g[w]) delete c.g[w]['x_' + id]; upd['g/' + w + '/x_' + id] = null; });
   update(ref(db, 'contest2025/' + _CTS.sel), upd).catch(err => alert('저장 실패: ' + err.message));
   renderContestPage(); renderBoards();
 };
@@ -1719,6 +1732,7 @@ window.ctFillGoal = function() {
 };
 window.ctNew = function(type) {
   if (!_bdAuth()) return;
+  if (type === 'weekly') return _wkNew();
   const base = CONTEST[_CTS.sel] || {};
   const d = new Date(Date.now() + 9*3600e3), ym = d.toISOString().slice(0,7);
   const last = new Date(d.getUTCFullYear(), d.getUTCMonth()+1, 0).getDate();
@@ -1757,6 +1771,568 @@ window.ctSet = function(key, f, v) {
   update(ref(db, 'contest2025/' + _CTS.sel + '/rows/' + key), {[f]: n}).catch(err => alert('저장 실패: ' + err.message));
   _ctPatch(); renderBoards();
 };
+
+// ── 주간목표형 컨테스트 / 지난 컨테스트 ─────────────────────
+const _WK = ['w1','w2','w3','w4'];
+const _man = v => F(Math.round(N(v) / 10000)) + '만';
+function _wkRew(c) { const r = c.rew || {}; return {top: r.top === undefined ? 100000 : N(r.top), party: r.party === undefined ? 300000 : N(r.party), all: r.all === undefined ? 200000 : N(r.all)}; }
+function _wkNextMon(end) {
+  if (!end) return '';
+  const d = new Date(end + 'T00:00:00'); d.setDate(d.getDate() + 1);
+  while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
+  return (d.getMonth() + 1) + '/' + d.getDate();
+}
+function _wkKeys(c, t) {
+  const k = t.members.map(m => ({key:m, name:m, role:String((window._MR && window._MR[m]) || '')}));
+  Object.entries(c.extra || {}).forEach(([id, e]) => { if (e && e.team === t.name) k.push({key:'x_' + id, xid:id, name:String(e.name || ''), role:String(e.role || '')}); });
+  k.push({key:'__etc_' + t.name, name:'직원 외 (AD 등)', role:'기타', etc:true});
+  return k;
+}
+function _wkData(c) {
+  const today = todayStr(), W0 = c.weeks || {}, WR = c.wrows || {};
+  const weeks = _WK.map(w => {
+    const W = W0[w] || {}, R = WR[w] || {};
+    const teams = TM_CFG.map(t => {
+      const keys = _wkKeys(c, t);
+      const total = keys.reduce((s, k) => s + _ctNet(R[k.key], c.calc), 0);
+      const goal = N((W.tg || {})[t.name]);
+      return {team:t.name, color:t.color, total:total, goal:goal, pct: goal > 0 ? total / goal * 100 : null, keys:keys};
+    });
+    const any = teams.some(x => x.total > 0);
+    teams.forEach(x => { x.rank = any && x.pct !== null ? 1 + teams.filter(y => y.pct !== null && y.pct > x.pct).length : 0; });
+    const sum = teams.reduce((s, x) => s + x.total, 0), goal = N(W.goal);
+    const people = [];
+    TM_CFG.forEach(t => t.members.forEach(m => people.push({name:m, team:t.name, net:_ctNet(R[m], c.calc)})));
+    Object.entries(c.extra || {}).forEach(([id, e]) => { if (e) people.push({name:String(e.name || ''), team:e.team || '', net:_ctNet(R['x_' + id], c.calc)}); });
+    people.sort((a, b) => b.net - a.net);
+    return {id:w, start:W.start || '', end:W.end || '', goal:goal, sum:sum, achieved: goal > 0 && sum >= goal, started: !!W.start && W.start <= today, ended: !!W.end && W.end < today, teams:teams, people:people, top: people[0] && people[0].net > 0 ? people[0] : null};
+  });
+  const cum = TM_CFG.map((t, i) => {
+    let tot = 0, g = 0;
+    weeks.forEach(w => { if (w.started) { tot += w.teams[i].total; g += w.teams[i].goal; } });
+    return {team:t.name, total:tot, goal:g, pct: g > 0 ? tot / g * 100 : null, keys:weeks[0].teams[i].keys};
+  });
+  const anyCum = cum.some(x => x.total > 0);
+  cum.forEach(x => { x.rank = anyCum && x.pct !== null ? 1 + cum.filter(y => y.pct !== null && y.pct > x.pct).length : 0; });
+  const first = weeks.find(w => w.top);
+  let cand = null;
+  if (first) { const nm = first.top.name; cand = {name:nm, chips:weeks.map(w => w.top ? (w.top.name === nm ? 'win' : 'lose') : 'wait')}; cand.all = cand.chips.every(x => x === 'win') && weeks.every(w => w.ended); }
+  return {weeks:weeks, cum:cum, cand:cand, rew:_wkRew(c)};
+}
+function _wkCur(D) {
+  if (_CTS.wk && _WK.indexOf(_CTS.wk) >= 0) return _CTS.wk;
+  const t = todayStr();
+  let cur = D.weeks.find(w => w.start && w.end && w.start <= t && t <= w.end);
+  if (!cur) { const st = D.weeks.filter(w => w.started); cur = st.length ? st[st.length - 1] : D.weeks[0]; }
+  return cur.id;
+}
+function _wkRewText(w, rew) {
+  if (w.achieved && w.ended) return '주차 1등 ' + _man(rew.top) + '원 지급 확정';
+  if (w.achieved) return '목표 달성 중 · 마감 시 ' + _man(rew.top) + '원 지급';
+  if (w.ended) return '목표 미달성 · 지급 없음';
+  return '목표 달성 시 ' + _man(rew.top) + '원 지급';
+}
+function _wkLunch(w) {
+  if (w.achieved) return '<span style="margin-left:8px;font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;padding:3px 10px;border-radius:10px">다음주 월요일(' + _wkNextMon(w.end) + ') 점심 제공</span>';
+  if (w.goal > 0 && !w.ended) return '<span style="margin-left:8px;font-size:11px;font-weight:700;background:#F1F4FA;color:#6B7794;padding:3px 10px;border-radius:10px">목표 달성 시 다음주 월요일 점심</span>';
+  if (w.ended) return '<span style="margin-left:8px;font-size:11px;font-weight:700;background:#F1F4FA;color:#8A94AD;padding:3px 10px;border-radius:10px">목표 미달성</span>';
+  return '';
+}
+function _wkCard(c, gap) {
+  const D = _wkData(c), rew = D.rew, cur = _wkCur(D), wi = _WK.indexOf(cur), w = D.weeks[wi];
+  const rng = s => s ? s.slice(5).replace('-', '/') : '';
+  let h = '<div style="border:2px solid #F59E0B;background:linear-gradient(#FFFBEB,#fff 70%);border-radius:12px;padding:10px 14px;min-width:0;' + (gap ? 'margin-bottom:10px' : '') + '">';
+  h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:13.5px;font-weight:900;cursor:pointer" onclick="W._swContest()">' + _bdEsc(c.title || '컨테스트') + '</b>'
+    + '<span style="font-size:11px;color:var(--text2)">' + rng(c.start) + ' ~ ' + rng(c.end) + ' · 누적 1등 팀 회식비 ' + _man(rew.party) + ' · 주차 1등 ' + _man(rew.top) + ' · 전 주차 1등 +' + _man(rew.all) + '</span>'
+    + '<span style="margin-left:auto;padding:1px 8px;border-radius:9px;background:#FEF3C7;color:#B45309;font-size:10.5px;font-weight:800">주차 누적형</span></div>';
+  h += '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">' + D.weeks.map((x, i) => '<span onclick="window.ctWk(\'' + x.id + '\')" style="font-size:11.5px;padding:3px 11px;border-radius:13px;cursor:pointer;border:1px solid ' + (i === wi ? '#1E3A5F' : 'var(--border)') + ';background:' + (i === wi ? '#1E3A5F;color:#fff;font-weight:700' : '#fff;color:var(--text2)') + '">' + (i + 1) + '주차 ' + rng(x.start) + '~' + rng(x.end) + '</span>').join('') + '</div>';
+  h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:5px">' + (wi + 1) + '주차 팀별 달성률 · 전체 ' + _man(w.sum) + ' / ' + _man(w.goal) + (w.goal > 0 ? ' (' + (w.sum / w.goal * 100).toFixed(1) + '%)' : '') + _wkLunch(w) + '</div>';
+  const teamCard = (x, label) => {
+    const first = x.rank === 1;
+    const mem = x.keys.filter(k => !k.etc).map(k => k.name).join(' · ');
+    return '<div style="border:' + (first ? '2px solid #F59E0B;background:#FFFBEB' : '1px solid var(--border);background:#fff') + ';border-radius:10px;padding:7px 10px;min-width:0"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>' + _bdEsc(x.team) + '</span><span style="color:' + (first ? '#16A34A' : 'var(--text3)') + ';font-size:11px">' + label + '</span></div>'
+      + '<div style="font-size:20px;font-weight:900;margin:2px 0;color:' + (x.pct === null ? 'var(--text3)' : x.pct >= 100 ? '#16A34A' : '#DC2626') + '">' + (x.pct === null ? '—' : Math.round(x.pct) + '%') + '</div>'
+      + '<div style="font-size:10.5px;color:var(--text2)">' + (x.cumLabel || '') + _man(x.total) + ' / ' + _man(x.goal) + '</div>'
+      + '<div style="font-size:10px;color:var(--text3);margin-top:5px;padding-top:4px;border-top:1px solid #EEF1F6;line-height:1.45">' + _bdEsc(mem) + '</div></div>';
+  };
+  const grid = 'display:grid;grid-template-columns:repeat(' + Math.max(1, TM_CFG.length) + ',minmax(0,1fr));gap:8px;margin-bottom:8px';
+  const ord = a => a.slice().sort((p, q) => (p.rank || 99) - (q.rank || 99));
+  h += '<div style="' + grid + '">' + ord(w.teams).map(x => teamCard(x, x.rank ? x.rank + '등' : '입력 전')).join('') + '</div>';
+  h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:5px">4주 누적 달성률 (회식비 ' + _man(rew.party) + ')</div>';
+  h += '<div style="' + grid + '">' + ord(D.cum).map(x => { x.cumLabel = '누적 '; return teamCard(x, x.rank === 1 ? '현재 1등 · 회식비 ' + _man(rew.party) : ''); }).join('') + '</div>';
+  h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:5px">' + (wi + 1) + '주차 1등 직원 (주간 순매출 기준)</div>';
+  const pp = w.people.filter(p => p.net > 0).slice(0, 4);
+  if (!pp.length) h += '<div style="border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;color:var(--text3);margin-bottom:8px">입력 전</div>';
+  else h += '<div style="' + grid + '">' + pp.map((p, i) => '<div style="border:' + (i === 0 ? '2px solid #F59E0B;background:#FFFDF5' : '1px solid var(--border);background:#fff') + ';border-radius:10px;padding:7px 10px;min-width:0"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>' + (i + 1) + '위 ' + _bdEsc(p.name) + '</span><span style="font-weight:600;color:var(--text3)">' + _bdEsc(p.team) + '</span></div><div style="font-size:' + (i === 0 ? 18 : 15) + 'px;font-weight:900;margin-top:2px">' + _man(p.net) + '</div>' + (i === 0 ? '<div style="font-size:10.5px;color:var(--text2);margin-top:2px">' + _wkRewText(w, rew) + '</div>' : '') + '</div>').join('') + '</div>';
+  if (D.cand) {
+    const chip = (st, i) => '<span style="padding:2px 9px;border-radius:9px;font-size:11px;font-weight:700;' + (st === 'win' ? 'background:#FEF3C7;color:#B45309' : st === 'lose' ? 'background:#FEE2E2;color:#B91C1C;text-decoration:line-through' : 'background:#F1F4FA;color:#8A94AD') + '">' + (i + 1) + '주차' + (st === 'win' ? ' 1등' : '') + '</span>';
+    h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin:2px 0 5px">전 주차 1등 도전 (4주 모두 1등이면 추가 ' + _man(rew.all) + ')</div><div style="display:flex;gap:6px;align-items:center;font-size:12px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px 12px;flex-wrap:wrap"><b>' + _bdEsc(D.cand.name) + '</b>' + D.cand.chips.map(chip).join('') + '<span style="margin-left:auto;color:var(--text3)">' + (D.cand.all ? '추가보상 ' + _man(rew.all) + ' 확정' : D.cand.chips.indexOf('lose') >= 0 ? '도전 종료' : '4주 연속 1등 시 추가보상') + '</span></div>';
+  }
+  return h + _rtBox(c) + '</div>';
+}
+window.ctWk = function(w) { _CTS.wk = w; renderBoards(); if (document.getElementById('ct-body')) renderContestPage(); };
+window.ctWkSet = function(path, v, type) {
+  if (!_CTS.unlocked) return;
+  const c = CONTEST[_CTS.sel]; if (!c) return;
+  const val = type === 'num' ? N(v) : String(v || '').trim();
+  const parts = path.split('/'), leaf = parts.pop();
+  let o = c; parts.forEach(p => { if (!o[p]) o[p] = {}; o = o[p]; });
+  o[leaf] = val;
+  update(ref(db, 'contest2025/' + _CTS.sel + (parts.length ? '/' + parts.join('/') : '')), {[leaf]: val}).catch(err => alert('저장 실패: ' + err.message));
+  _ctPatch(); renderBoards();
+};
+function _wkPage(c, inp, dis, lock) {
+  const D = _wkData(c), cur = _wkCur(D), wi = _WK.indexOf(cur), w = D.weeks[wi], W = (c.weeks || {})[cur] || {}, R = (c.wrows || {})[cur] || {};
+  const fld = (lbl, path, v, kind, span) => '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;' + (span ? 'grid-column:span ' + span : '') + '"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:3px">' + lbl + '</div><input class="ct-in" style="' + inp + (kind === 'num' ? ';text-align:right' : '') + '" ' + (kind === 'date' ? 'type="date"' : 'type="text"') + (kind === 'num' ? ' inputmode="numeric" oninput="formatBizInp(this)"' : '') + ' value="' + _bdEsc(kind === 'num' ? _ctFmt(v) : (v || '')) + '"' + dis + ' onchange="window.ctWkSet(\'' + path + '\',this.value,\'' + kind + '\')"></div>';
+  const rew = c.rew || {}, cm = c.calc || 'net_all';
+  const calcSel = '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:3px">매출 계산 방식</div><select class="ct-in" style="' + inp + '"' + dis + ' onchange="window.ctMeta(\'calc\',this.value,\'t\')"><option value="net_all"' + (cm === 'net_all' ? ' selected' : '') + '>총매출 − 국비 − 당월환불</option><option value="net_kuk"' + (cm === 'net_kuk' ? ' selected' : '') + '>총매출 − 국비</option><option value="gross"' + (cm === 'gross' ? ' selected' : '') + '>총매출</option></select></div>';
+  let h = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:8px;margin-bottom:10px">'
+    + fld('주차 1등 직원 보상 (원)', 'rew/top', D.rew.top, 'num') + fld('4주 누적 1등 팀 회식비 (원)', 'rew/party', D.rew.party, 'num') + fld('전 주차 1등 추가보상 (원)', 'rew/all', D.rew.all, 'num') + calcSel + '</div>' + _rtInput(c, inp, dis);
+  h += '<div style="display:flex;gap:6px;margin-bottom:8px">' + D.weeks.map((x, i) => '<span onclick="window.ctWk(\'' + x.id + '\')" style="padding:4px 13px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (i === wi ? '#1E3A5F' : 'var(--border)') + ';background:' + (i === wi ? '#1E3A5F;color:#fff' : '#fff;color:var(--text2)') + '">' + (i + 1) + '주차</span>').join('') + '</div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr repeat(' + TM_CFG.length + ',1fr);gap:8px;margin-bottom:10px">'
+    + fld('시작일', 'weeks/' + cur + '/start', W.start, 'date') + fld('종료일', 'weeks/' + cur + '/end', W.end, 'date') + fld('전체 목표 (원)', 'weeks/' + cur + '/goal', W.goal, 'num')
+    + TM_CFG.map(t => fld(t.name + ' 목표 (원)', 'weeks/' + cur + '/tg/' + t.name, (W.tg || {})[t.name], 'num')).join('') + '</div>';
+  const th = 'background:#DBE4F5;padding:7px;border:1px solid #fff;font-size:12px;font-weight:700';
+  h += '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px"><div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:6px">' + (wi + 1) + '주차 직원별 매출 입력</div><table style="width:100%;border-collapse:collapse"><tr><th style="' + th + ';width:130px">팀</th><th style="' + th + ';width:70px">직급</th><th style="' + th + ';width:110px">이름</th><th style="' + th + '">총매출</th><th style="' + th + '">국비매출</th><th style="' + th + '">당월환불</th><th style="' + th + ';width:170px">팀 달성률</th></tr>';
+  const cell = (key, f, v) => '<td style="background:#EAF3E3;border:1px solid #fff;padding:3px 5px"><input class="ct-in" style="' + inp + ';text-align:right" inputmode="numeric" value="' + _ctFmt(v) + '"' + dis + ' oninput="formatBizInp(this)" onchange="window.ctWkSet(\'wrows/' + cur + '/' + key.replace(/'/g, "\\'") + '/' + f + '\',this.value,\'num\')"></td>';
+  TM_CFG.forEach((t, ti) => {
+    const keys = w.teams[ti].keys;
+    keys.forEach((m, i) => {
+      h += '<tr>';
+      if (i === 0) h += '<td rowspan="' + keys.length + '" style="background:#DCEBD2;border:1px solid #fff;text-align:center;font-weight:900;padding:6px"><div style="font-size:13px">' + _bdEsc(t.name) + '</div><div style="font-size:11px;font-weight:700;color:#475569;margin-top:3px">' + _bdEsc(_ctLeader(t.name)) + '</div>' + (lock ? '' : '<button onclick="window.ctAddRow(\'' + t.name.replace(/'/g, "\\'") + '\')" style="margin-top:6px;padding:2px 8px;border-radius:10px;border:1px solid var(--border);background:#fff;font-size:11px;cursor:pointer;font-family:inherit">+ 행</button>') + '</td>';
+      const r = R[m.key] || {};
+      h += _ctXCells(m.role, m.name, m.xid, '#EAF3E3', lock) + cell(m.key, 'sales', r.sales) + cell(m.key, 'kuk', r.kuk) + cell(m.key, 'refund', r.refund);
+      if (i === 0) h += '<td id="ctw-tot-' + ti + '" rowspan="' + keys.length + '" style="border:1px solid #fff;text-align:center;padding:6px"></td>';
+      h += '</tr>';
+    });
+    h += '<tr><td colspan="7" style="background:#4B5563;height:5px;padding:0"></td></tr>';
+  });
+  h += '</table><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--text2)"><span>※ 팀 달성률 = 직원별 합산 ÷ 팀 목표. 직원 개인 순위는 직원별 순매출 기준이에요. 칸을 비우면 0으로 계산해요.</span><b id="ctw-sum"></b></div></div>';
+  return h;
+}
+function _ctWkPatch(c) {
+  const D = _wkData(c), w = D.weeks[_WK.indexOf(_wkCur(D))];
+  w.teams.forEach((x, i) => {
+    const e = document.getElementById('ctw-tot-' + i); if (!e) return;
+    const first = x.rank === 1;
+    e.style.background = first ? '#FEF3C7' : '#DCEBD2';
+    e.innerHTML = '<div style="font-size:15px;font-weight:900">' + F(x.total) + '</div><div style="font-size:11px;font-weight:800;color:' + (first ? '#92400E' : '#64748B') + '">' + (x.pct === null ? '목표 입력 필요' : Math.round(x.pct) + '%' + (x.rank ? ' · ' + x.rank + '위' : '')) + '</div>';
+  });
+  const s = document.getElementById('ctw-sum'); if (s) s.textContent = '주차 합계 ' + F(w.sum) + (w.goal > 0 ? ' / 목표 ' + F(w.goal) : '');
+}
+function _wkPoster(c, css) {
+  const D = _wkData(c), rew = D.rew, rng = s => s ? s.slice(5).replace('-', '/') : '';
+  const per = c.start && c.end ? rng(c.start) + ' ~ ' + rng(c.end) : '';
+  let h = css + '<div class="ctp"><div style="background:linear-gradient(90deg,#1E3A5F,#2F5597);color:#fff;text-align:center;padding:16px 10px 12px"><b style="font-size:28px">' + _bdEsc(c.title || '컨테스트') + '</b>' + (per ? '<div style="font-size:15px;margin-top:5px;opacity:.9">기간 ' + per + '</div>' : '') + '</div>';
+  h += '<div style="display:flex;background:#FFF7E0;border-bottom:2px solid #F59E0B;font-size:14px;font-weight:700"><div style="flex:1;padding:9px;text-align:center;border-right:1px solid #F5D78A"><small style="display:block;font-size:11px;color:#92400E">주간목표 달성</small>다음주 월요일 점심</div><div style="flex:1;padding:9px;text-align:center;border-right:1px solid #F5D78A"><small style="display:block;font-size:11px;color:#92400E">주차 1등 직원 (목표 달성 시)</small>' + _man(rew.top) + '원</div><div style="flex:1;padding:9px;text-align:center;border-right:1px solid #F5D78A"><small style="display:block;font-size:11px;color:#92400E">4주 누적 1등 팀 회식비</small>' + _man(rew.party) + '원</div><div style="flex:1;padding:9px;text-align:center"><small style="display:block;font-size:11px;color:#92400E">전 주차 1등 추가</small>' + _man(rew.all) + '원</div></div>';
+  h += _rtBox(c, 16);
+  h += '<table><tr><th>주차</th><th>기간</th><th>전체 달성</th>' + TM_CFG.map(t => '<th>' + _bdEsc(t.name) + '</th>').join('') + '<th>1등 직원</th></tr>';
+  D.weeks.forEach((w, i) => {
+    h += '<tr><td><b>' + (i + 1) + '주차</b></td><td>' + rng(w.start) + '~' + rng(w.end) + '</td><td style="background:' + (w.achieved ? '#DCFCE7' : '#fff') + '">' + (w.goal > 0 ? (w.sum > 0 ? _man(w.sum) + ' / ' + _man(w.goal) + '<br><b>' + (w.sum / w.goal * 100).toFixed(1) + '%</b>' + (w.achieved ? ' 달성' : '') : '<small>목표 ' + _man(w.goal) + '</small>') : '') + '</td>'
+      + w.teams.map(x => '<td style="background:' + (x.rank === 1 ? '#FEF3C7' : '#fff') + '">' + (x.pct === null || !w.sum ? '' : '<b>' + Math.round(x.pct) + '%</b><br><small>' + _man(x.total) + ' / ' + _man(x.goal) + '</small>') + '</td>').join('')
+      + '<td>' + (w.top ? '<b>' + _bdEsc(w.top.name) + '</b><br><small>' + _man(w.top.net) + (w.achieved ? ' · ' + _man(rew.top) + '원' : '') + '</small>' : '') + '</td></tr>';
+  });
+  h += '<tr><td colspan="3" style="background:#DBE4F5;font-weight:900">4주 누적 달성률</td>' + D.cum.map(x => '<td style="background:' + (x.rank === 1 ? '#FEF3C7' : '#EAF3E3') + '">' + (x.pct === null ? '' : '<b style="font-size:20px">' + Math.round(x.pct) + '%</b>' + (x.rank === 1 ? '<br><small>현재 1등</small>' : '')) + '</td>').join('') + '<td style="background:#DBE4F5"></td></tr></table>';
+  return h + '</div>';
+}
+function _ctSummary(c) {
+  if (c.type === 'personal') {
+    const P = _ctPers(c), n = P.list.filter(x => x.goal > 0 && x.net >= x.goal).length, t = P.top[0];
+    return {winner: t ? t.name : '-', result: (t ? '달성률 ' + t.pct + '%' : '입력 없음') + ' · 목표 달성 ' + n + '명'};
+  }
+  if (c.type === 'gen') return _gnSummary(c);
+  if (c.type === 'weekly') {
+    const D = _wkData(c), t = D.cum.find(x => x.rank === 1), k = D.weeks.filter(w => w.achieved).length;
+    return {winner: t ? t.team : '-', result: (t ? '누적 ' + Math.round(t.pct) + '%' : '입력 없음') + ' · 목표 달성 ' + k + '/4주'};
+  }
+  const T = _ctTotals(c), t = T.arr.find(x => x.rank === 1);
+  return {winner: t ? t.team : '-', result: t ? '팀 합계 ' + _man(t.total) + ' · 지점 ' + _man(T.sum) : '입력 없음'};
+}
+function _ctPastTable(past) {
+  const tag = c => c.type === 'personal' ? ['개인 달성', '#FEF3C7', '#B45309'] : c.type === 'gen' ? ['직접 선택', '#F1F4FA', '#475569'] : c.type === 'weekly' ? ['주간 목표', '#DCFCE7', '#15803D'] : ['팀 합산', '#E8EEFF', '#2563EB'];
+  let h = '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:6px">지난 컨테스트<span style="font-weight:500;color:var(--text3)">총 ' + past.length + '건 · 제목을 누르면 당시 화면이 열려요</span></div>';
+  if (!past.length) return h + '<div style="padding:14px;text-align:center;color:var(--text3);font-size:12px">아직 끝난 컨테스트가 없어요</div></div>';
+  h += '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="background:#F8FAFD;color:var(--text3);font-size:11px"><th style="text-align:left;padding:7px 9px">기간</th><th style="text-align:left;padding:7px 9px">컨테스트</th><th style="text-align:left;padding:7px 9px">유형</th><th style="text-align:left;padding:7px 9px">우승</th><th style="text-align:left;padding:7px 9px">최종 결과</th></tr>';
+  past.forEach(([id, c]) => {
+    const s = _ctSummary(c), tg = tag(c);
+    h += '<tr style="border-top:1px solid #EEF1F6;cursor:pointer" onclick="window.ctSel(\'' + id + '\')"><td style="padding:8px 9px;color:var(--text3)">' + _bdEsc(((c.start || '').slice(5).replace('-', '/')) + ' ~ ' + ((c.end || '').slice(5).replace('-', '/'))) + '</td><td style="padding:8px 9px;font-weight:800">' + _bdEsc(c.title || '컨테스트') + '</td><td style="padding:8px 9px"><span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:' + tg[1] + ';color:' + tg[2] + '">' + tg[0] + '</span></td><td style="padding:8px 9px;font-weight:800;color:#16A34A">' + _bdEsc(s.winner) + '</td><td style="padding:8px 9px">' + _bdEsc(s.result) + '</td></tr>';
+  });
+  return h + '</table></div>';
+}
+window.ctPast = function() { _CTS.past = !_CTS.past; renderContestPage(); };
+function _wkNew() {
+  const y = todayStr().slice(0, 4), id = 'c' + Date.now();
+  const sets = [['12-01','12-06',90000000,26000000],['12-07','12-13',115000000,33000000],['12-14','12-20',120000000,34000000],['12-21','12-31',135000000,38500000]];
+  const weeks = {};
+  sets.forEach((s, i) => {
+    const tg = {}; TM_CFG.forEach((t, j) => { tg[t.name] = (j === TM_CFG.length - 1 && TM_CFG.length > 1) ? s[3] / 2 : s[3]; });
+    weeks['w' + (i + 1)] = {start: y + '-' + s[0], end: y + '-' + s[1], goal: s[2], tg: tg};
+  });
+  const data = {type:'weekly', title:'12월 주간 목표 컨테스트', start:y + '-12-01', end:y + '-12-31', prize:'', calc:'net_all', weeks:weeks, rew:{top:100000, party:300000, all:200000}, ts:Date.now()};
+  CONTEST[id] = data; _CTS.sel = id; _CTS.unlocked = true; _CTS.wk = null;
+  set(ref(db, 'contest2025/' + id), data).catch(err => alert('저장 실패: ' + err.message));
+  renderContestPage();
+}
+
+// ── 선택형 컨테스트(gen) ─────────────────────────────────
+function _gnAdd(d, n) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function _gnCfg(c) { return Object.assign({who:'person', metric:'rate', split:'once', win:'achievers', excl:true, mode:'rank'}, c.cfg || {}); }
+function _gnFmt(cfg, v) { return v === null || v === undefined ? '—' : (cfg.metric === 'rate' ? Math.round(v) + '%' : _man(v)); }
+function _gnUnits(c) {
+  const cfg = _gnCfg(c);
+  const inc = cfg.mode === 'duel' ? [].concat.apply([], _gnDuels(c)) : null;
+  if (cfg.who === 'team') return TM_CFG.filter(t => !inc || inc.indexOf(t.name) >= 0).map(t => ({key:t.name, name:t.name, team:t.name, keys:_wkKeys(c, t), leader:_ctLeader(t.name)}));
+  const u = [];
+  TM_CFG.forEach(t => t.members.forEach(m => { if (cfg.excl && _isNewbie(m)) return; u.push({key:m, name:m, team:t.name, role:String((window._MR && window._MR[m]) || '')}); }));
+  if (cfg.mode === 'duel') return u.filter(x => inc.indexOf(x.key) >= 0);
+  Object.entries(c.extra || {}).forEach(([id, e]) => { if (e) u.push({key:'x_' + id, xid:id, name:String(e.name || ''), team:e.team || '', role:String(e.role || '')}); });
+  return u;
+}
+function _gnPeriods(c) {
+  const cfg = _gnCfg(c);
+  if (cfg.split !== 'weekly') return [{id:'p0', start:c.start || '', end:c.end || '', goal:0}];
+  return Object.keys(c.weeks || {}).sort((a, b) => N(a.slice(1)) - N(b.slice(1))).map(k => ({id:k, start:c.weeks[k].start || '', end:c.weeks[k].end || '', goal:N(c.weeks[k].goal)}));
+}
+function _gnData(c) {
+  const cfg = _gnCfg(c), units = _gnUnits(c), today = todayStr();
+  const periods = _gnPeriods(c).map(p => {
+    const R = ((c.g || {})[p.id]) || {};
+    const rows = units.map(u => {
+      let net, goal;
+      if (cfg.who === 'team') { net = u.keys.reduce((s, k) => s + _ctNet(R[k.key], c.calc), 0); goal = N((((c.tg || {})[p.id]) || {})[u.team]); }
+      else { const r = R[u.key] || {}; net = _ctNet(r, c.calc); goal = N(r.goal); }
+      const rate = goal > 0 ? net / goal * 100 : null;
+      return {u:u, net:net, goal:goal, rate:rate, val: cfg.metric === 'rate' ? rate : net};
+    });
+    const has = x => x.val !== null && x.net > 0;
+    rows.forEach(x => { x.rank = has(x) ? 1 + rows.filter(y => has(y) && y.val > x.val).length : 0; x.ach = cfg.metric === 'rate' && x.rate !== null && x.rate >= 100 && x.net > 0; });
+    return Object.assign({}, p, {rows:rows, sum:rows.reduce((s, x) => s + x.net, 0), started: !!p.start && p.start <= today, ended: !!p.end && p.end < today});
+  });
+  let cum = null;
+  if (cfg.split === 'weekly') {
+    cum = units.map((u, i) => {
+      let net = 0, goal = 0;
+      periods.forEach(p => { if (p.started) { net += p.rows[i].net; goal += p.rows[i].goal; } });
+      const rate = goal > 0 ? net / goal * 100 : null;
+      return {u:u, net:net, goal:goal, rate:rate, val: cfg.metric === 'rate' ? rate : net};
+    });
+    const has = x => x.val !== null && x.net > 0;
+    cum.forEach(x => { x.rank = has(x) ? 1 + cum.filter(y => has(y) && y.val > x.val).length : 0; x.ach = cfg.metric === 'rate' && x.rate !== null && x.rate >= 100; });
+  }
+  let streak = [];
+  if (cfg.win === 'streak' && cfg.split === 'weekly') {
+    streak = units.map((u, i) => ({u:u, wins:periods.map(p => p.rows[i].rank === 1)})).filter(x => x.wins.some(Boolean));
+    const first = periods.findIndex(p => p.rows.some(r => r.rank === 1));
+    if (first >= 0) streak = streak.filter(x => x.wins[first]);
+  }
+  const duels = cfg.mode === 'duel' ? _gnDuels(c) : [];
+  if (duels.length) { const hv = x => x.val !== null && x.net > 0; periods.forEach(p => _gnRankIn(p.rows, duels, hv)); if (cum) _gnRankIn(cum, duels, hv); }
+  return {cfg:cfg, units:units, periods:periods, cum:cum, streak:streak, duels:duels};
+}
+function _gnCur(D) {
+  const ids = D.periods.map(p => p.id);
+  if (_CTS.gp && ids.indexOf(_CTS.gp) >= 0) return _CTS.gp;
+  const t = todayStr();
+  let cur = D.periods.find(p => p.start && p.end && p.start <= t && t <= p.end);
+  if (!cur) { const st = D.periods.filter(p => p.started); cur = st.length ? st[st.length - 1] : D.periods[0]; }
+  return cur.id;
+}
+function _gnRwList(c) { return Object.entries(c.rw || {}).filter(([, r]) => r && typeof r === 'object').sort((a, b) => a[0].localeCompare(b[0])); }
+function _gnRwChips(c) {
+  const l = _gnRwList(c); if (!l.length) return '';
+  return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + l.map(([, r]) => '<span style="font-size:11px;padding:3px 10px;border-radius:10px;background:#FEF3C7;color:#92400E;font-weight:700">' + _bdEsc(r.n || '') + (r.a ? ' ' + _bdEsc(r.a) : '') + (r.c ? ' <small style="font-weight:500">· ' + _bdEsc(r.c) + '</small>' : '') + '</span>').join('') + '</div>';
+}
+function _gnTag(cfg) { return (cfg.who === 'team' ? '팀' : '개인') + ' ' + (cfg.metric === 'rate' ? '달성률' : '매출') + (cfg.split === 'weekly' ? ' · 주차' : ''); }
+function _gnCard(c, gap) {
+  const D = _gnData(c), cfg = D.cfg, cur = _gnCur(D), pi = D.periods.findIndex(p => p.id === cur), P = D.periods[pi];
+  const rng = s => s ? s.slice(5).replace('-', '/') : '';
+  let h = '<div style="border:2px solid ' + (cfg.who === 'team' ? '#F59E0B;background:linear-gradient(#FFFBEB,#fff 70%)' : '#3B82F6;background:linear-gradient(#EFF6FF,#fff 70%)') + ';border-radius:12px;padding:10px 14px;min-width:0;' + (gap ? 'margin-bottom:10px' : '') + '">';
+  h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:13.5px;font-weight:900;cursor:pointer" onclick="W._swContest()">' + _bdEsc(c.title || '컨테스트') + '</b><span style="font-size:11px;color:var(--text2)">' + rng(c.start) + ' ~ ' + rng(c.end) + '</span><span style="margin-left:auto;padding:1px 8px;border-radius:9px;background:#E0ECFF;color:#1D4ED8;font-size:10.5px;font-weight:800">' + _gnTag(cfg) + '</span></div>';
+  if (cfg.split === 'weekly') h += '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">' + D.periods.map((x, i) => '<span onclick="window.ctGp(\'' + x.id + '\')" style="font-size:11.5px;padding:3px 11px;border-radius:13px;cursor:pointer;border:1px solid ' + (i === pi ? '#1E3A5F' : 'var(--border)') + ';background:' + (i === pi ? '#1E3A5F;color:#fff;font-weight:700' : '#fff;color:var(--text2)') + '">' + (i + 1) + '주차 ' + rng(x.start) + '~' + rng(x.end) + '</span>').join('') + '</div>';
+  if (cfg.mode === 'duel') {
+    h += _gnDuelsHTML(c, D, P.rows);
+    if (D.cum) h += '<div style="font-size:12px;font-weight:800;color:#B45309;margin:12px 0 5px">누적 결과</div>' + _gnDuelsHTML(c, D, D.cum);
+    return h + _gnRwChips(c) + _rtBox(c) + '</div>';
+  }
+  const unit = (x, lbl) => {
+    const first = x.rank === 1, ach = x.ach;
+    const mem = x.u.keys ? x.u.keys.filter(k => !k.etc).map(k => k.name).join(' · ') : '';
+    return '<div style="border:' + (ach ? '2px solid #16A34A;background:#F0FDF4' : first ? '2px solid #F59E0B;background:#FFFBEB' : '1px solid var(--border);background:#fff') + ';border-radius:10px;padding:7px 10px;min-width:0"><div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden"><span>' + (x.rank ? x.rank + '위 ' : '') + _bdEsc(x.u.name) + '</span><span style="font-weight:600;color:var(--text3)">' + (cfg.who === 'team' ? _bdEsc(x.u.leader || '') : _bdEsc(x.u.team)) + '</span></div>'
+      + '<div style="font-size:19px;font-weight:900;margin:2px 0;color:' + (x.val === null ? 'var(--text3)' : cfg.metric === 'rate' ? (x.val >= 100 ? '#16A34A' : '#DC2626') : 'var(--text)') + '">' + _gnFmt(cfg, x.val) + (ach ? ' <small style="font-size:10.5px;color:#16A34A">달성</small>' : '') + '</div>'
+      + '<div style="font-size:10.5px;color:var(--text2)">' + (lbl || '') + _man(x.net) + (x.goal ? ' / ' + _man(x.goal) : '') + '</div>'
+      + (mem ? '<div style="font-size:10px;color:var(--text3);margin-top:5px;padding-top:4px;border-top:1px solid #EEF1F6;line-height:1.45">' + _bdEsc(mem) + '</div>' : '') + '</div>';
+  };
+  const srt = a => a.slice().sort((p, q) => (p.rank || 99) - (q.rank || 99));
+  const pick = a => { const s = srt(a); const n = cfg.who === 'team' ? s.length : cfg.win === 'top3' ? 3 : 4; return s.slice(0, Math.max(1, Math.min(n, 4 + (cfg.who === 'team' ? 4 : 0)))); };
+  const grid = n => 'display:grid;grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,1fr));gap:8px;margin-bottom:8px';
+  const sh = pick(P.rows), achN = P.rows.filter(x => x.ach).length;
+  h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:5px">' + (cfg.split === 'weekly' ? (pi + 1) + '주차 ' : '') + (cfg.who === 'team' ? '팀별' : '개인') + (cfg.metric === 'rate' ? ' 달성률' : ' 매출') + (cfg.win === 'achievers' ? ' · 목표 달성 ' + achN + (cfg.who === 'team' ? '팀' : '명') : '') + '</div>';
+  h += P.rows.some(x => x.rank) ? '<div style="' + grid(sh.length) + '">' + sh.map(x => unit(x)).join('') + '</div>' : '<div style="border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;color:var(--text3);margin-bottom:8px">입력 전</div>';
+  if (D.cum) {
+    const cs = pick(D.cum);
+    h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:5px">누적 ' + (cfg.metric === 'rate' ? '달성률' : '매출') + '</div><div style="' + grid(cs.length) + '">' + cs.map(x => unit(x, '누적 ')).join('') + '</div>';
+  }
+  if (cfg.win === 'streak' && D.streak.length) h += '<div style="font-size:12px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px 12px;margin-bottom:4px"><b>연속 1등 도전</b> ' + D.streak.map(x => '<b>' + _bdEsc(x.u.name) + '</b> ' + x.wins.map((w, i) => '<span style="padding:1px 8px;border-radius:9px;font-size:11px;font-weight:700;' + (w ? 'background:#FEF3C7;color:#B45309' : D.periods[i].ended ? 'background:#FEE2E2;color:#B91C1C;text-decoration:line-through' : 'background:#F1F4FA;color:#8A94AD') + '">' + (i + 1) + '주차</span>').join(' ')).join(' · ') + '</div>';
+  return h + _gnRwChips(c) + _rtBox(c) + '</div>';
+}
+window.ctGp = function(id) { _CTS.gp = id; renderBoards(); if (document.getElementById('ct-body')) renderContestPage(); };
+function _gnPage(c, inp, dis, lock) {
+  const D = _gnData(c), cfg = D.cfg, cur = _gnCur(D), pi = D.periods.findIndex(p => p.id === cur), P = D.periods[pi], R = ((c.g || {})[cur]) || {};
+  const lab = {who:{team:'팀 vs 팀', person:'개인 vs 개인'}, metric:{rate:'목표 달성률', amount:'매출 금액'}, split:{once:'한 번에', weekly:'주차별'}, win:{top1:'1등 한 명', achievers:'목표 넘은 사람 전부', top3:'상위 3명', streak:'연속 1등'}};
+  let h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + [lab.who[cfg.who], lab.metric[cfg.metric], lab.split[cfg.split], cfg.mode === 'duel' ? '지정 대결 ' + D.duels.length + '개' : lab.win[cfg.win], cfg.excl && cfg.who === 'person' ? '신입 제외' : ''].filter(Boolean).map(x => '<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;background:#E8EEFF;color:#1D4ED8">' + x + '</span>').join('') + '<span style="font-size:11px;color:var(--text3);padding-top:3px">※ 방식은 만든 뒤 바꿀 수 없어요. 바꾸려면 새로 만들어 주세요.</span></div>';
+  const ip = 'width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font:inherit;font-size:12px;background:' + (lock ? '#F8FAFC' : '#fff');
+  h += '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:10px"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:4px">보상 (안내 문구로 카드·공지에 표시돼요)</div>';
+  _gnRwList(c).forEach(([k, r]) => { h += '<div style="display:grid;grid-template-columns:1.2fr 0.8fr 2fr 28px;gap:6px;margin-bottom:4px"><input class="ct-in" style="' + ip + '" value="' + _bdEsc(r.n || '') + '"' + dis + ' onchange="window.ctWkSet(\'rw/' + k + '/n\',this.value,\'t\')"><input class="ct-in" style="' + ip + '" value="' + _bdEsc(r.a || '') + '"' + dis + ' onchange="window.ctWkSet(\'rw/' + k + '/a\',this.value,\'t\')"><input class="ct-in" style="' + ip + '" value="' + _bdEsc(r.c || '') + '"' + dis + ' onchange="window.ctWkSet(\'rw/' + k + '/c\',this.value,\'t\')">' + (lock ? '<span></span>' : '<button onclick="window.ctGenRw(\'' + k + '\')" style="border:1px solid #FECACA;background:#fff;color:#B91C1C;border-radius:6px;cursor:pointer">✕</button>') + '</div>'; });
+  h += (lock ? '' : '<button onclick="window.ctGenRw()" style="padding:3px 11px;border-radius:11px;border:1px solid var(--border);background:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">+ 보상 추가</button>') + '</div>';
+  const fld = (lbl, path, v, kind) => '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:3px">' + lbl + '</div><input class="ct-in" style="' + inp + (kind === 'num' ? ';text-align:right' : '') + '" ' + (kind === 'date' ? 'type="date"' : 'type="text"') + (kind === 'num' ? ' inputmode="numeric" oninput="formatBizInp(this)"' : '') + ' value="' + _bdEsc(kind === 'num' ? _ctFmt(v) : (v || '')) + '"' + dis + ' onchange="window.ctWkSet(\'' + path + '\',this.value,\'' + kind + '\')"></div>';
+  if (cfg.split === 'weekly') {
+    h += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">' + D.periods.map((x, i) => '<span onclick="window.ctGp(\'' + x.id + '\')" style="padding:4px 13px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (i === pi ? '#1E3A5F' : 'var(--border)') + ';background:' + (i === pi ? '#1E3A5F;color:#fff' : '#fff;color:var(--text2)') + '">' + (i + 1) + '주차</span>').join('') + (lock ? '' : '<button onclick="window.ctGenWeek(1)" style="padding:3px 11px;border-radius:11px;border:1px solid var(--border);background:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">+ 주차 추가</button><button onclick="window.ctGenWeek(-1)" style="padding:3px 11px;border-radius:11px;border:1px solid #FECACA;background:#fff;color:#B91C1C;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">마지막 주차 삭제</button>') + '</div>';
+    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' + fld('시작일', 'weeks/' + cur + '/start', P.start, 'date') + fld('종료일', 'weeks/' + cur + '/end', P.end, 'date') + '</div>';
+  }
+  h += _rtInput(c, inp, dis);
+  if (cfg.who === 'team' && cfg.metric === 'rate') h += '<div style="display:grid;grid-template-columns:repeat(' + Math.max(1, D.units.length) + ',1fr);gap:8px;margin-bottom:10px">' + D.units.map(t => fld(t.team + ' 목표 (원)', 'tg/' + cur + '/' + t.team, ((((c.tg || {})[cur]) || {})[t.team]), 'num')).join('') + '</div>';
+  const th = 'background:#DBE4F5;padding:7px;border:1px solid #fff;font-size:12px;font-weight:700';
+  const cell = (key, f, v, bg) => '<td style="background:' + bg + ';border:1px solid #fff;padding:3px 5px"><input class="ct-in" style="' + inp + ';text-align:right" inputmode="numeric" value="' + _ctFmt(v) + '"' + dis + ' oninput="formatBizInp(this)" onchange="window.ctWkSet(\'g/' + cur + '/' + key.replace(/'/g, "\\'") + '/' + f + '\',this.value,\'num\')"></td>';
+  h += '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:12px;color:#1E3A5F">' + (cfg.split === 'weekly' ? (pi + 1) + '주차 ' : '') + '매출 입력</b>' + (lock || cfg.who === 'team' ? '' : '<button onclick="window.ctAddRow()" style="padding:4px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 행 추가</button>') + '</div><table style="width:100%;border-collapse:collapse">';
+  if (cfg.who === 'team') {
+    h += '<tr><th style="' + th + ';width:130px">팀</th><th style="' + th + ';width:70px">직급</th><th style="' + th + ';width:110px">이름</th><th style="' + th + '">총매출</th><th style="' + th + '">국비매출</th><th style="' + th + '">당월환불</th><th style="' + th + ';width:170px">팀 합계</th></tr>';
+    D.units.forEach((u, ti) => {
+      u.keys.forEach((m, i) => {
+        h += '<tr>';
+        if (i === 0) h += '<td rowspan="' + u.keys.length + '" style="background:#DCEBD2;border:1px solid #fff;text-align:center;font-weight:900;padding:6px"><div style="font-size:13px">' + _bdEsc(u.name) + '</div><div style="font-size:11px;font-weight:700;color:#475569;margin-top:3px">' + _bdEsc(u.leader) + '</div>' + (lock ? '' : '<button onclick="window.ctAddRow(\'' + u.team.replace(/'/g, "\\'") + '\')" style="margin-top:6px;padding:2px 8px;border-radius:10px;border:1px solid var(--border);background:#fff;font-size:11px;cursor:pointer;font-family:inherit">+ 행</button>') + '</td>';
+        const r = R[m.key] || {};
+        h += _ctXCells(m.role, m.name, m.xid, '#EAF3E3', lock) + cell(m.key, 'sales', r.sales, '#EAF3E3') + cell(m.key, 'kuk', r.kuk, '#EAF3E3') + cell(m.key, 'refund', r.refund, '#EAF3E3');
+        if (i === 0) h += '<td id="gn-tot-' + ti + '" rowspan="' + u.keys.length + '" style="border:1px solid #fff;text-align:center;padding:6px"></td>';
+        h += '</tr>';
+      });
+      h += '<tr><td colspan="7" style="background:#4B5563;height:5px;padding:0"></td></tr>';
+    });
+  } else {
+    const rate = cfg.metric === 'rate';
+    h += '<tr><th style="' + th + ';width:90px">팀</th><th style="' + th + ';width:70px">직급</th><th style="' + th + ';width:110px">이름</th>' + (rate ? '<th style="' + th + '">목표매출</th>' : '') + '<th style="' + th + '">총매출</th><th style="' + th + '">국비매출</th><th style="' + th + '">당월환불</th><th style="' + th + ';width:130px">' + (rate ? '순매출 · 달성률' : '순매출') + '</th></tr>';
+    D.units.forEach((u, i) => {
+      const bg = /팀장|부장|책임/.test(u.role) ? '#FDE9DD' : '#DCE9F5', r = R[u.key] || {};
+      h += '<tr><td style="background:' + bg + ';border:1px solid #fff;text-align:center;font-size:12px;font-weight:700">' + _bdEsc(u.team || '-') + '</td>' + _ctXCells(u.role, u.name, u.xid, bg, lock) + (rate ? cell(u.key, 'goal', r.goal, bg) : '') + cell(u.key, 'sales', r.sales, bg) + cell(u.key, 'kuk', r.kuk, bg) + cell(u.key, 'refund', r.refund, bg) + '<td id="gn-val-' + i + '" style="background:' + bg + ';border:1px solid #fff;text-align:right;padding:4px 10px;font-weight:700"></td></tr>';
+    });
+  }
+  h += '</table><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--text2)"><span>※ 순매출 = ' + ({net_all:'총매출 − 국비매출 − 당월환불', net_kuk:'총매출 − 국비매출', gross:'총매출'})[c.calc || 'net_all'] + '. 칸을 비우면 0으로 계산해요.</span><b id="gn-sum"></b></div></div>';
+  return h;
+}
+function _gnPatch(c) {
+  const D = _gnData(c), cfg = D.cfg, P = D.periods.find(p => p.id === _gnCur(D)); if (!P) return;
+  P.rows.forEach((x, i) => {
+    if (cfg.who === 'team') {
+      const e = document.getElementById('gn-tot-' + i); if (!e) return;
+      e.style.background = x.rank === 1 ? '#FEF3C7' : '#DCEBD2';
+      e.innerHTML = '<div style="font-size:15px;font-weight:900">' + F(x.net) + '</div><div style="font-size:11px;font-weight:800;color:#64748B">' + [cfg.metric === 'rate' ? (x.rate === null ? '목표 입력 필요' : Math.round(x.rate) + '%') : '', x.rank ? x.rank + '위' : ''].filter(Boolean).join(' · ') + '</div>';
+    } else {
+      const e = document.getElementById('gn-val-' + i); if (!e) return;
+      e.textContent = (x.net || x.goal) ? F(x.net) + (cfg.metric === 'rate' && x.rate !== null ? ' · ' + Math.round(x.rate) + '%' : '') + (x.rank ? (cfg.mode === 'duel' ? (x.rank === 1 ? ' (앞섬)' : '') : ' (' + x.rank + '위)') : '') : '';
+    }
+  });
+  const s = document.getElementById('gn-sum'); if (s) s.textContent = '합계 ' + F(P.sum);
+}
+window.ctGenRw = function(k) {
+  if (!_CTS.unlocked) return;
+  const c = CONTEST[_CTS.sel]; if (!c) return;
+  if (k) { if (c.rw) delete c.rw[k]; update(ref(db, 'contest2025/' + _CTS.sel + '/rw'), {[k]: null}); }
+  else { const id = 'r' + Date.now(); if (!c.rw) c.rw = {}; c.rw[id] = {n:'', a:'', c:''}; set(ref(db, 'contest2025/' + _CTS.sel + '/rw/' + id), c.rw[id]); }
+  renderContestPage(); renderBoards();
+};
+window.ctGenWeek = function(d) {
+  if (!_CTS.unlocked) return;
+  const c = CONTEST[_CTS.sel]; if (!c) return;
+  const P = _gnPeriods(c), n = P.length;
+  if (d > 0) {
+    const last = P[n - 1], st = last && last.end ? _gnAdd(last.end, 1) : todayStr(), id = 'w' + (n + 1), w = {start:st, end:_gnAdd(st, 6)};
+    if (!c.weeks) c.weeks = {}; c.weeks[id] = w; set(ref(db, 'contest2025/' + _CTS.sel + '/weeks/' + id), w);
+  } else {
+    if (n <= 1) return;
+    const id = P[n - 1].id;
+    if (!confirm((n) + '주차를 삭제할까요?\n입력한 매출도 함께 삭제돼요.')) return;
+    delete c.weeks[id]; if (c.g) delete c.g[id]; if (c.tg) delete c.tg[id]; if (_CTS.gp === id) _CTS.gp = null;
+    const upd = {}; upd['weeks/' + id] = null; upd['g/' + id] = null; upd['tg/' + id] = null;
+    update(ref(db, 'contest2025/' + _CTS.sel), upd);
+  }
+  renderContestPage(); renderBoards();
+};
+function _gnPoster(c, css) {
+  const D = _gnData(c), cfg = D.cfg, rng = s => s ? s.slice(5).replace('-', '/') : '';
+  let h = css + '<div class="ctp"><div style="background:linear-gradient(90deg,#1E3A5F,#2F5597);color:#fff;text-align:center;padding:16px 10px 12px"><b style="font-size:28px">' + _bdEsc(c.title || '컨테스트') + '</b><div style="font-size:15px;margin-top:5px;opacity:.9">기간 ' + rng(c.start) + ' ~ ' + rng(c.end) + '</div></div>';
+  const rl = _gnRwList(c);
+  if (rl.length) h += '<div style="display:flex;background:#FFF7E0;border-bottom:2px solid #F59E0B;font-size:14px;font-weight:700">' + rl.map(([, r], i) => '<div style="flex:1;padding:9px;text-align:center;' + (i < rl.length - 1 ? 'border-right:1px solid #F5D78A' : '') + '"><small style="display:block;font-size:11px;color:#92400E">' + _bdEsc(r.n || '') + (r.c ? ' · ' + _bdEsc(r.c) : '') + '</small>' + _bdEsc(r.a || '') + '</div>').join('') + '</div>';
+  h += _rtBox(c, 16);
+  if (cfg.mode === 'duel') return h + _gnDuelPoster(c, D) + '</div>';
+  const pk = rows => rows.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  if (cfg.split !== 'weekly') {
+    const P = D.periods[0], rate = cfg.metric === 'rate';
+    h += '<table><tr><th style="width:70px">순위</th><th>' + (cfg.who === 'team' ? '팀' : '이름') + '</th>' + (cfg.who === 'person' ? '<th>팀</th>' : '') + (rate ? '<th>목표매출</th>' : '') + '<th>순매출</th>' + (rate ? '<th style="width:120px">달성률</th>' : '') + '</tr>';
+    pk(P.rows).forEach(x => { const bg = x.ach ? '#DCFCE7' : x.rank === 1 ? '#FEF3C7' : '#fff'; h += '<tr style="background:' + bg + '"><td><b>' + (x.rank || '-') + '</b></td><td><b>' + _bdEsc(x.u.name) + '</b></td>' + (cfg.who === 'person' ? '<td>' + _bdEsc(x.u.team) + '</td>' : '') + (rate ? '<td class="r">' + (x.goal ? F(x.goal) : '') + '</td>' : '') + '<td class="r">' + (x.net ? F(x.net) : '') + '</td>' + (rate ? '<td><b>' + (x.rate === null ? '' : Math.round(x.rate) + '%') + '</b></td>' : '') + '</tr>'; });
+    return h + '</table></div>';
+  }
+  const cols = cfg.who === 'team' ? D.units.map(u => u.name) : ['1위', '2위', '3위'];
+  h += '<table><tr><th>주차</th><th>기간</th>' + cols.map(x => '<th>' + _bdEsc(x) + '</th>').join('') + '</tr>';
+  const cellOf = x => x ? '<b>' + _gnFmt(cfg, x.val) + '</b><br><small>' + _bdEsc(cfg.who === 'person' ? x.u.name + ' · ' : '') + _man(x.net) + '</small>' : '';
+  D.periods.forEach((p, i) => {
+    h += '<tr><td><b>' + (i + 1) + '주차</b></td><td>' + rng(p.start) + '~' + rng(p.end) + '</td>';
+    if (cfg.who === 'team') h += p.rows.map(x => '<td style="background:' + (x.rank === 1 ? '#FEF3C7' : '#fff') + '">' + (x.net ? cellOf(x) : '') + '</td>').join('');
+    else { const t = pk(p.rows).filter(x => x.rank).slice(0, 3); for (let k = 0; k < 3; k++) h += '<td style="background:' + (k === 0 && t[k] ? '#FEF3C7' : '#fff') + '">' + cellOf(t[k]) + '</td>'; }
+    h += '</tr>';
+  });
+  h += '<tr><td colspan="2" style="background:#DBE4F5;font-weight:900">누적</td>';
+  if (cfg.who === 'team') h += D.cum.map(x => '<td style="background:' + (x.rank === 1 ? '#FEF3C7' : '#EAF3E3') + '">' + (x.net ? cellOf(x) : '') + '</td>').join('');
+  else { const t = pk(D.cum).filter(x => x.rank).slice(0, 3); for (let k = 0; k < 3; k++) h += '<td style="background:#EAF3E3">' + cellOf(t[k]) + '</td>'; }
+  return h + '</tr></table></div>';
+}
+function _gnSummary(c) {
+  const D = _gnData(c), cfg = D.cfg, src = D.cum || D.periods[0].rows;
+  if (D.duels.length) { const ps = D.duels.map(g => { const rs = g.map(k => src.find(x => x.u.key === k)).filter(Boolean), w = rs.filter(x => x.rank === 1); return {w: w.length === 1 ? w[0].u.name : '무승부', t: rs.map(x => x.u.name + ' ' + _gnFmt(cfg, x.val)).join(' vs ')}; }); return {winner: ps.map(x => x.w).join(', '), result: ps.map(x => x.t).join(' / ')}; }
+  if (cfg.win === 'achievers') {
+    const n = src.filter(x => x.ach).length, t = src.find(x => x.rank === 1);
+    return {winner: t ? t.u.name : '-', result: (t ? _gnFmt(cfg, t.val) : '입력 없음') + ' · 목표 달성 ' + n + (cfg.who === 'team' ? '팀' : '명')};
+  }
+  if (cfg.win === 'top3') { const t = src.filter(x => x.rank && x.rank <= 3).sort((a, b) => a.rank - b.rank); return {winner: t.map(x => x.u.name).join(', ') || '-', result: t[0] ? '1위 ' + _gnFmt(cfg, t[0].val) : '입력 없음'}; }
+  if (cfg.win === 'streak' && D.streak.length) { const all = D.streak.filter(x => x.wins.every(Boolean)); if (all.length) return {winner: all.map(x => x.u.name).join(', '), result: '전 주차 1등'}; }
+  const t = src.find(x => x.rank === 1);
+  return {winner: t ? t.u.name : '-', result: t ? _gnFmt(cfg, t.val) + ' · ' + _man(t.net) : '입력 없음'};
+}
+// 만들기 화면
+let _GB = null;
+function _gbInit() {
+  const d = new Date(Date.now() + 9 * 3600e3), last = new Date(d.getUTCFullYear(), d.getUTCMonth() + 1, 0).getDate(), ym = d.toISOString().slice(0, 7);
+  _GB = {title:(d.getUTCMonth() + 1) + '월 컨테스트', start:todayStr(), end:ym + '-' + String(last).padStart(2, '0'), who:'person', metric:'rate', split:'once', win:'achievers', calc:'net_all', excl:true, nweeks:4, mode:'rank', duels:[[], []], rtext:'', rw:[{n:'', a:'', c:''}]};
+}
+window.ctBuild = function() { if (!_bdAuth()) return; _gbInit(); _CTS.building = true; renderContestPage(); };
+window.gbSet = function(k, v) {
+  _GB[k] = v;
+  if (_GB.metric === 'amount' && _GB.win === 'achievers') _GB.win = 'top1';
+  if (_GB.split === 'once' && _GB.win === 'streak') _GB.win = 'top1';
+  if (k === 'who') _GB.duels = [[], []];
+  if (_GB.mode === 'duel') _GB.win = 'top1';
+  renderContestPage();
+};
+window.gbTxt = function(k, v) { _GB[k] = v; };
+window.gbRw = function(i, k, v) { _GB.rw[i][k] = v; };
+window.gbRwAdd = function() { _GB.rw.push({n:'', a:'', c:''}); renderContestPage(); };
+window.gbRwDel = function(i) { _GB.rw.splice(i, 1); renderContestPage(); };
+window.gbCancel = function() { _CTS.building = false; renderContestPage(); };
+function _gnBuilder() {
+  const g = _GB;
+  const ch = (k, v, l) => '<i onclick="window.gbSet(\'' + k + '\',' + (typeof v === 'boolean' ? v : '\'' + v + '\'') + ')" style="font-style:normal;font-size:12px;padding:6px 14px;border-radius:15px;cursor:pointer;border:1px solid ' + (g[k] === v ? '#1E3A5F' : '#D5DCE8') + ';background:' + (g[k] === v ? '#1E3A5F;color:#fff;font-weight:700' : '#fff;color:#5A6785') + '">' + l + '</i>';
+  const q = (l, sub, body) => '<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:6px">' + l + (sub ? '<small style="font-weight:500;color:var(--text3);margin-left:6px">' + sub + '</small>' : '') + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + body + '</div></div>';
+  const ip = 'border:1px solid #D5DCE8;border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;background:#F8FAFD';
+  let h = '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;max-width:760px"><div style="font-size:15px;font-weight:900;margin-bottom:12px">+ 새 컨테스트</div>';
+  h += q('이름', '', '<input style="' + ip + ';width:100%" value="' + _bdEsc(g.title) + '" oninput="window.gbTxt(\'title\',this.value)">');
+  h += q('기간', '', '<input type="date" style="' + ip + '" value="' + g.start + '" onchange="window.gbTxt(\'start\',this.value)"><span>~</span><input type="date" style="' + ip + '" value="' + g.end + '" onchange="window.gbTxt(\'end\',this.value)">');
+  h += q('누가 겨루나요?', '', ch('who', 'team', '팀 vs 팀') + ch('who', 'person', '개인 vs 개인'));
+  h += q('겨루는 방식', '', ch('mode', 'rank', '전체 순위 (모두 한꺼번에)') + ch('mode', 'duel', '지정 대결 (VS)'));
+  if (g.mode === 'duel') h += _gbDuelEditor();
+  h += q('무엇으로 겨루나요?', '', ch('metric', 'amount', '매출 금액') + ch('metric', 'rate', '목표 달성률'));
+  h += q('기간 나누기', '주차별은 누적도 같이 계산해요', ch('split', 'once', '한 번에') + ch('split', 'weekly', '주차별로 나눠서') + (g.split === 'weekly' ? '<span style="font-size:12px;color:var(--text2)">주차 수</span><input type="number" min="2" max="6" style="' + ip + ';width:60px" value="' + g.nweeks + '" onchange="window.gbTxt(\'nweeks\',Math.max(2,Math.min(6,+this.value||4)))">' : ''));
+  if (g.mode !== 'duel') h += q('승자는 어떻게 정하나요?', g.metric === 'amount' ? '매출 금액 기준에서는 "목표 넘은 사람"을 쓸 수 없어요' : '', ch('win', 'top1', '1등 한 명') + (g.metric === 'rate' ? ch('win', 'achievers', '목표 넘은 사람 전부') : '') + ch('win', 'top3', '상위 3명') + (g.split === 'weekly' ? ch('win', 'streak', '연속 1등') : ''));
+  h += q('매출 계산', '기존 컨테스트와 같아요', ch('calc', 'net_all', '총매출 − 국비 − 당월환불') + ch('calc', 'net_kuk', '총매출 − 국비') + ch('calc', 'gross', '총매출'));
+  if (g.who === 'person') h += q('제외할 사람', '', ch('excl', true, '신입 제외') + ch('excl', false, '없음'));
+  h += '<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:6px">보상 안내 (자유 작성)<small style="font-weight:500;color:var(--text3);margin-left:6px">길게 적어도 카드와 공지에 전부 표시돼요</small></div><textarea rows="4" style="' + ip + ';width:100%;line-height:1.65;font-family:inherit" placeholder="예: 1) 목표 달성 시 다음주 월요일 점심 ..." oninput="window.gbTxt(\'rtext\',this.value)">' + _bdEsc(g.rtext) + '</textarea></div>';
+  h += '<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:6px">보상 (항목별 표시)<small style="font-weight:500;color:var(--text3);margin-left:6px">항목 · 금액 · 조건 (안내 문구로 표시돼요)</small></div>'
+    + g.rw.map((r, i) => '<div style="display:grid;grid-template-columns:1.2fr 0.8fr 2fr 28px;gap:6px;margin-bottom:5px"><input style="' + ip + '" placeholder="예: 1등" value="' + _bdEsc(r.n) + '" oninput="window.gbRw(' + i + ',\'n\',this.value)"><input style="' + ip + '" placeholder="예: 10만원" value="' + _bdEsc(r.a) + '" oninput="window.gbRw(' + i + ',\'a\',this.value)"><input style="' + ip + '" placeholder="예: 주간목표 달성 시" value="' + _bdEsc(r.c) + '" oninput="window.gbRw(' + i + ',\'c\',this.value)"><button onclick="window.gbRwDel(' + i + ')" style="border:1px solid #FECACA;background:#fff;color:#B91C1C;border-radius:6px;cursor:pointer">✕</button></div>').join('')
+    + '<button onclick="window.gbRwAdd()" style="padding:3px 11px;border-radius:11px;border:1px solid var(--border);background:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">+ 보상 추가</button></div>';
+  h += '<div style="display:flex;gap:8px"><button onclick="window.gbCreate()" style="padding:9px 22px;border-radius:18px;border:none;background:#1E3A5F;color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">만들기</button><button onclick="window.gbCancel()" style="padding:9px 18px;border-radius:18px;border:1px solid var(--border);background:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">취소</button></div></div>';
+  return h;
+}
+window.gbCreate = function() {
+  const g = _GB;
+  if (!g.title.trim()) { alert('컨테스트 이름을 입력해 주세요'); return; }
+  if (!g.start || !g.end || g.end < g.start) { alert('기간을 확인해 주세요'); return; }
+  const id = 'c' + Date.now();
+  const data = {type:'gen', title:g.title.trim(), start:g.start, end:g.end, prize:'', calc:g.calc, cfg:{who:g.who, metric:g.metric, split:g.split, win:g.mode === 'duel' ? 'top1' : g.win, excl:g.excl, mode:g.mode}, ts:Date.now()};
+  if (g.rtext.trim()) data.rtext = g.rtext.trim();
+  if (g.mode === 'duel') { const ds = g.duels.filter(d => d.length >= 2); if (!ds.length) { alert('대결을 하나 이상 만들어 주세요 (2명 이상 선택)'); return; } data.duels = {}; ds.forEach((d, i) => { const o = {}; d.forEach((k, j) => { o['k' + String(j).padStart(2, '0')] = k; }); data.duels['d' + String(i).padStart(2, '0')] = o; }); }
+  const rw = {}; g.rw.filter(r => r.n.trim() || r.a.trim() || r.c.trim()).forEach((r, i) => { rw['r' + String(i).padStart(3, '0')] = {n:r.n.trim(), a:r.a.trim(), c:r.c.trim()}; });
+  if (Object.keys(rw).length) data.rw = rw;
+  if (g.split === 'weekly') {
+    const weeks = {}, n = g.nweeks;
+    for (let i = 0; i < n; i++) { const st = _gnAdd(g.start, 7 * i); if (st > g.end) break; weeks['w' + (i + 1)] = {start:st, end: i === n - 1 ? g.end : (_gnAdd(st, 6) > g.end ? g.end : _gnAdd(st, 6))}; }
+    data.weeks = weeks;
+  }
+  CONTEST[id] = data; _CTS.sel = id; _CTS.unlocked = true; _CTS.building = false; _CTS.gp = null;
+  set(ref(db, 'contest2025/' + id), data).catch(err => alert('저장 실패: ' + err.message));
+  renderContestPage(); renderBoards();
+};
+
+// ── 지정 대결 / 보상 안내 ───────────────────────────────
+function _rtBox(c, fs) {
+  const t = String(c.rtext || '').trim(); if (!t) return '';
+  return '<div style="margin-top:8px;background:#FFF7E0;border:1px solid #F5D78A;border-radius:10px;padding:' + (fs ? '12px 18px' : '9px 13px') + ';font-size:' + (fs || 12) + 'px;line-height:1.75;color:#5B3A06;white-space:pre-line;text-align:left"><b style="color:#92400E">보상 안내</b>\n' + _bdEsc(t) + '</div>';
+}
+function _rtInput(c, inp, dis) {
+  const t = String(c.rtext || ''), rows = Math.max(4, t.split('\n').length + 1);
+  return '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:10px"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:3px">보상 안내 (자유 작성 · 줄바꿈 그대로 카드와 공지용 보기에 모두 표시돼요)</div><textarea class="ct-in" rows="' + rows + '" style="' + inp + ';line-height:1.65;resize:vertical;font-family:inherit"' + dis + ' onchange="window.ctWkSet(\'rtext\',this.value,\'t\')">' + _bdEsc(t) + '</textarea></div>';
+}
+function _gnDuels(c) {
+  return Object.keys(c.duels || {}).sort().map(k => Object.keys(c.duels[k] || {}).sort().map(j => c.duels[k][j]).filter(Boolean)).filter(g => g.length > 0);
+}
+function _gnRankIn(rows, groups, has) {
+  rows.forEach(x => { x.rank = 0; x.grp = -1; });
+  groups.forEach((g, gi) => {
+    const sub = rows.filter(x => g.indexOf(x.u.key) >= 0);
+    sub.forEach(x => { x.grp = gi; x.rank = has(x) ? 1 + sub.filter(y => has(y) && y.val > x.val).length : 0; });
+  });
+}
+function _gnDuelBlock(c, rs, cfg, ended) {
+  const sorted = rs.slice().sort((a, b) => (b.val === null ? -1 : b.val) - (a.val === null ? -1 : a.val));
+  const lead = rs.filter(x => x.rank === 1), one = lead.length === 1 && lead[0].val > 0;
+  const diff = sorted.length > 1 && sorted[0].val !== null && sorted[1].val !== null ? sorted[0].val - sorted[1].val : null;
+  const diffTxt = diff === null || !one ? '' : (cfg.metric === 'rate' ? diff.toFixed(1) + '%p 차이' : _man(diff) + ' 차이');
+  const t = x => {
+    const win = one && x.rank === 1, mem = x.u.keys ? x.u.keys.filter(k => !k.etc).map(k => k.name).join(' · ') : '';
+    return '<div style="border:' + (win ? '2px solid #F59E0B;background:#FFFBEB' : '1px solid var(--border);background:#fff') + ';border-radius:10px;padding:9px 13px;min-width:0"><div style="display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:800"><span>' + _bdEsc(x.u.name) + ' <span style="font-weight:600;color:var(--text3);font-size:11px">' + _bdEsc(cfg.who === 'team' ? (x.u.leader || '') : (x.u.team || '')) + '</span></span>' + (win ? '<span style="color:#16A34A;font-size:11px">' + (ended ? '승리' : '현재 승리 중') + '</span>' : '') + '</div>'
+      + '<div style="font-size:21px;font-weight:900;margin:3px 0">' + _gnFmt(cfg, x.val) + '</div><div style="font-size:10.5px;color:var(--text2)">' + _man(x.net) + (x.goal ? ' / ' + _man(x.goal) : '') + '</div>' + (mem ? '<div style="font-size:10px;color:var(--text3);margin-top:4px;line-height:1.45">' + _bdEsc(mem) + '</div>' : '') + '</div>';
+  };
+  let h;
+  if (rs.length === 2) {
+    h = '<div style="display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:8px;align-items:stretch">' + t(rs[0]) + '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#B45309;font-size:15px">VS<small style="font-size:10px;color:var(--text3);font-weight:600;margin-top:3px;text-align:center">' + diffTxt + '</small></div>' + t(rs[1]) + '</div>';
+    const a = Math.max(0, rs[0].val || 0), b = Math.max(0, rs[1].val || 0);
+    if (a + b > 0) h += '<div style="display:flex;height:9px;border-radius:5px;overflow:hidden;background:#E8ECF4;margin:6px 0 2px"><i style="width:' + (a / (a + b) * 100).toFixed(1) + '%;background:' + (a >= b ? '#F59E0B' : '#CBD5E1') + '"></i><i style="flex:1;background:' + (b > a ? '#F59E0B' : '#CBD5E1') + '"></i></div>';
+  } else h = '<div style="display:grid;grid-template-columns:repeat(' + Math.max(1, rs.length) + ',minmax(0,1fr));gap:8px">' + rs.map(t).join('') + '</div>';
+  return h;
+}
+function _gnDuelsHTML(c, D, rowsSrc) {
+  const ended = (c.end || '9999') < todayStr();
+  return D.duels.map((g, i) => '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin:' + (i ? 10 : 0) + 'px 0 5px">대결 ' + (i + 1) + '</div>' + _gnDuelBlock(c, g.map(k => rowsSrc.find(x => x.u.key === k)).filter(Boolean), D.cfg, ended)).join('');
+}
+function _gnDuelPoster(c, D) {
+  const cfg = D.cfg, rng = s => s ? s.slice(5).replace('-', '/') : '';
+  let h = '';
+  D.duels.forEach((g, i) => {
+    const us = g.map(k => D.units.find(u => u.key === k)).filter(Boolean);
+    h += '<table style="margin-top:' + (i ? 8 : 0) + 'px"><tr><th style="width:140px">대결 ' + (i + 1) + '</th>' + us.map(u => '<th>' + _bdEsc(u.name) + (cfg.who === 'person' && u.team ? ' <small style="font-weight:500">' + _bdEsc(u.team) + '</small>' : '') + '</th>').join('') + '</tr>';
+    const cell = x => x ? '<td style="background:' + (x.rank === 1 ? '#FEF3C7' : '#fff') + '">' + ((x.net || x.goal) ? '<b>' + _gnFmt(cfg, x.val) + '</b><br><small>' + _man(x.net) + '</small>' : '') + '</td>' : '<td></td>';
+    const rowFor = (label, rows) => '<tr><td><b>' + label + '</b></td>' + us.map(u => cell(rows.find(x => x.u.key === u.key))).join('') + '</tr>';
+    if (cfg.split === 'weekly') { D.periods.forEach((p, pi) => { h += rowFor((pi + 1) + '주차 <small>' + rng(p.start) + '~' + rng(p.end) + '</small>', p.rows); }); h += rowFor('누적', D.cum); }
+    else h += rowFor('결과', D.periods[0].rows);
+    h += '</table>';
+  });
+  return h;
+}
+window.gbDuel = function(di, key) {
+  const cur = _GB.duels[di], at = cur.indexOf(key);
+  if (at >= 0) cur.splice(at, 1);
+  else { _GB.duels.forEach(g => { const j = g.indexOf(key); if (j >= 0) g.splice(j, 1); }); cur.push(key); }
+  renderContestPage();
+};
+window.gbDuelAdd = function() { _GB.duels.push([]); renderContestPage(); };
+window.gbDuelDel = function(i) { _GB.duels.splice(i, 1); renderContestPage(); };
+function _gbDuelEditor() {
+  const g = _GB, chip = (di, key, label) => '<i onclick="window.gbDuel(' + di + ',\'' + key.replace(/'/g, "\\'") + '\')" style="font-style:normal;font-size:12px;padding:5px 12px;border-radius:14px;cursor:pointer;border:1px solid ' + (g.duels[di].indexOf(key) >= 0 ? '#B45309' : '#D5DCE8') + ';background:' + (g.duels[di].indexOf(key) >= 0 ? '#B45309;color:#fff;font-weight:700' : '#fff;color:#5A6785') + '">' + label + '</i>';
+  let h = '<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:800;color:#1E3A5F;margin-bottom:6px">대결 구성<small style="font-weight:500;color:var(--text3);margin-left:6px">대결마다 겨룰 ' + (g.who === 'team' ? '팀' : '직원') + '을 2명 이상 눌러 고르세요 (3명 이상이면 리그전). 고르지 않은 ' + (g.who === 'team' ? '팀' : '직원') + '은 제외돼요</small></div>';
+  g.duels.forEach((d, di) => {
+    h += '<div style="border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:7px;background:#FAFBFD"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px"><span>대결 ' + (di + 1) + ' <span style="font-weight:600;color:var(--text3)">' + (d.length ? d.join(' VS ') : '선택 없음') + '</span></span>' + (g.duels.length > 1 ? '<span onclick="window.gbDuelDel(' + di + ')" style="color:#B91C1C;cursor:pointer;font-size:11px">삭제</span>' : '') + '</div><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">';
+    if (g.who === 'team') TM_CFG.forEach(t => { h += chip(di, t.name, _bdEsc(t.name)); });
+    else TM_CFG.forEach(t => { const ms = t.members.filter(m => !(g.excl && _isNewbie(m))); if (!ms.length) return; h += '<span style="font-size:11px;color:var(--text3);width:36px">' + _bdEsc(t.name) + '</span>' + ms.map(m => chip(di, m, _bdEsc(m))).join('') + '<span style="flex-basis:100%;height:0"></span>'; });
+    h += '</div></div>';
+  });
+  return h + '<button onclick="window.gbDuelAdd()" style="padding:3px 11px;border-radius:11px;border:1px solid var(--border);background:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:#2563EB">+ 대결 추가</button></div>';
+}
 
 function renderAllDashboard() {
   const mc = document.getElementById('mc');
