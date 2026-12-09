@@ -7888,7 +7888,7 @@ function scImgCls(r) {
   const t = scToday(), m1 = t.slice(0,8) + '01', G = r.n.img || {}, off = G.off || [], on = G.on || [], ov = G.ov || {};
   const base = r.cls.filter(c => (c.e || c.s) >= t || c.ds.some(x => x >= t) || c.s >= m1).map(c => { const k = [c.sub,c.s,c.tm].join('^'), def = c.s >= m1; return {...c, _k: k, on: off.includes(k) ? false : on.includes(k) ? true : def, _def: def}; });
   const adds = (G.add || []).filter(a => a && a.id).map(a => ({sub: a.sub, s: a.s, e: a.e || '', dw: a.dw || '', tm: a.tm || '', room: a.room || '', tch: a.tch || '', free: false, ds: scCalcDs(a), _k: 'add^' + a.id, _def: true, _custom: true, _id: a.id, on: !off.includes('add^' + a.id)}));
-  return base.concat(adds).map(c => { const o = ov[c._k], orig = {sub: c.sub, room: c.room, tch: c.tch, ds: c.ds};
+  return base.concat(adds).map(c => { const o = ov[scOk(c._k)], orig = {sub: c.sub, room: c.room, tch: c.tch, ds: c.ds};
     if (!o) return {...c, _orig: orig};
     const ex = o.ex || [], ad = o.ad || [], s2 = o.s || c.s, e2 = o.e || c.e; let ds0 = c.ds;
     if (o.s || o.e) ds0 = /[일월화수목금토]/.test(c.dw || '') ? scCalcDs({s: s2, e: e2, dw: c.dw}) : c.ds.filter(x => x >= s2 && (!e2 || x <= e2));
@@ -7938,6 +7938,7 @@ function scImgText(r, C) {
   const md2 = x => `${x.slice(5,7)}.${x.slice(8,10)}(${SCX_DW[scPd(x).getDay()]})`;
   return `[SBS아카데미게임학원 ${SCX_BRANCH} 개강 안내]\n${r.name} 학생\n\n` + C.map((c,i) => { const dws = [...new Set(c.ds.map(x => SCX_DW[scPd(x).getDay()]))]; return `${String(i+1).padStart(2,'0')} ${c.sub} (${dws.length === 1 ? '매주 ' + dws[0] : dws.join('·')})\n · 시간 ${(c.tm || '-').replace('-','~')} · 장소 ${c.room || '-'} · 강사 ${scNm(c.tch) || '-'} T\n · 일정 ${c.ds.map(md2).join(', ')}`; }).join('\n\n') + '\n\n※ 배정변경 및 휴학신청은 개강 3일 전까지 가능합니다.';
 }
+const scOk = k => String(k).replace(/[.#$\[\]\/]/g, c => '%' + c.charCodeAt(0).toString(16));
 function scImgList(A) {
   const q = k => scEsc(JSON.stringify(k)), pc = {}; let pi = 0;
   A.filter(c => c.on && c.ds.length).forEach(c => { if (!(c.sub in pc)) pc[c.sub] = SCX_PAL[pi++ % SCX_PAL.length]; });
@@ -7979,14 +7980,14 @@ function scImgPut(no, G) {
 }
 const scImgCur = () => { const s = SCX.stud[SCX.ie]; return s ? scDerive(s) : null; };
 window.SCX_IEDIT = k => { SCX.ied = SCX.ied === k ? null : k; scImgEd(); };
-window.SCX_IOV = (k, f, v) => { const r = scImgCur(); if (!r) return; const G = scImgG(r), o = {...(G.ov[k] || {})}; v = String(v || '').trim(); if (v) o[f] = v; else delete o[f]; G.ov[k] = o; scImgPut(r.no, G); };
-window.SCX_IDAY = (k, d) => { const r = scImgCur(); if (!r) return; const c = scImgCls(r).find(x => x._k === k); if (!c) return; const G = scImgG(r), o = {...(G.ov[k] || {})}, ex = new Set(o.ex || []), ad = new Set(o.ad || []);
+window.SCX_IOV = (k, f, v) => { const r = scImgCur(); if (!r) return; const G = scImgG(r), o = {...(G.ov[scOk(k)] || {})}; v = String(v || '').trim(); if (v) o[f] = v; else delete o[f]; G.ov[scOk(k)] = o; scImgPut(r.no, G); };
+window.SCX_IDAY = (k, d) => { const r = scImgCur(); if (!r) return; const c = scImgCls(r).find(x => x._k === k); if (!c) return; const G = scImgG(r), o = {...(G.ov[scOk(k)] || {})}, ex = new Set(o.ex || []), ad = new Set(o.ad || []);
   if (c.ds.includes(d)) { if (ad.has(d)) ad.delete(d); else ex.add(d); } else { if (ex.has(d)) ex.delete(d); else ad.add(d); }
-  o.ex = [...ex]; o.ad = [...ad]; G.ov[k] = o; scImgPut(r.no, G); };
+  o.ex = [...ex]; o.ad = [...ad]; G.ov[scOk(k)] = o; scImgPut(r.no, G); };
 window.SCX_IDADD = k => { const v = (document.getElementById('scx-iad') || {}).value; if (!v) { scToast('추가할 날짜를 골라 주세요'); return; } const r = scImgCur(); if (!r) return; const c = scImgCls(r).find(x => x._k === k); if (!c || c.ds.includes(v)) return;
-  const G = scImgG(r), o = {...(G.ov[k] || {})}, ex = new Set(o.ex || []), ad = new Set(o.ad || []); if (ex.has(v)) ex.delete(v); else ad.add(v); o.ex = [...ex]; o.ad = [...ad]; G.ov[k] = o; scImgPut(r.no, G); };
-window.SCX_IRESET = k => { const r = scImgCur(); if (!r) return; const G = scImgG(r); delete G.ov[k]; scImgPut(r.no, G); };
-window.SCX_IDEL = id => { const r = scImgCur(); if (!r) return; const G = scImgG(r), k = 'add^' + id; G.add = G.add.filter(a => a.id !== id); delete G.ov[k]; G.off = G.off.filter(x => x !== k); SCX.ied = null; scImgPut(r.no, G); };
+  const G = scImgG(r), o = {...(G.ov[scOk(k)] || {})}, ex = new Set(o.ex || []), ad = new Set(o.ad || []); if (ex.has(v)) ex.delete(v); else ad.add(v); o.ex = [...ex]; o.ad = [...ad]; G.ov[scOk(k)] = o; scImgPut(r.no, G); };
+window.SCX_IRESET = k => { const r = scImgCur(); if (!r) return; const G = scImgG(r); delete G.ov[scOk(k)]; scImgPut(r.no, G); };
+window.SCX_IDEL = id => { const r = scImgCur(); if (!r) return; const G = scImgG(r), k = 'add^' + id; G.add = G.add.filter(a => a.id !== id); delete G.ov[scOk(k)]; G.off = G.off.filter(x => x !== k); SCX.ied = null; scImgPut(r.no, G); };
 window.SCX_IADD = () => { const g = i => (document.getElementById('scx-a-' + i) || {}).value || '', r = scImgCur(); if (!r) return;
   if (!g('sub').trim() || !g('s')) { scToast('과목과 개강일은 꼭 넣어 주세요'); return; }
   const dw = [...SCX_DW].filter((d, i) => (document.getElementById('scx-a-d' + i) || {}).checked).join(''), st = g('st'), et = g('et');
