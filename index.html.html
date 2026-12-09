@@ -493,6 +493,16 @@ body.gsub-on .content-wrap,body.gsub-dash .content-wrap{padding-top:calc(var(--g
 .scx-grp{border-bottom:1px solid var(--border)}.scx-gh{padding:9px 14px;background:#F8FAFC;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .scx-pop{position:fixed;top:4vh;left:50%;transform:translateX(-50%);width:min(1300px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;z-index:901;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .scx-pop.sm{width:min(620px,96vw)}
+.scx-ieh{display:flex;justify-content:space-between;align-items:center;gap:6px}.scx-iec{display:block;border-left:4px solid var(--c,#cbd5e1)}
+.scx-ied{border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;font-size:12px}.scx-ied label{display:block;color:var(--text2);margin-bottom:5px;font-size:11px}
+.scx-ied input:not([type=checkbox]){display:block;width:100%;margin-top:2px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:#fff}
+.scx-ir{display:flex;gap:6px}.scx-ir>*{flex:1;min-width:0}
+.scx-mh{font-weight:800;font-size:11px;color:var(--text);margin:6px 0 2px}
+.scx-dc{display:inline-block;margin:2px;padding:2px 8px;border-radius:10px;font-size:11px;cursor:pointer;border:1px solid var(--c,#2563EB);background:color-mix(in srgb,var(--c,#2563EB) 12%,#fff);color:var(--c,#2563EB);font-weight:700}
+.scx-dc.x{border-color:#D5DCE8;background:#F1F5F9;color:#9AA7BD;text-decoration:line-through;font-weight:500}
+.scx-dc.a{border-style:dashed}.scx-dc.h{color:#DC2626;border-color:#DC2626}
+.scx-lg{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--text3);margin:4px 0}
+
 .scx-psz{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}.scx-psz button{padding:3px 9px;font-size:11px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer}.scx-psz button:first-child{border-radius:6px 0 0 6px}.scx-psz button:last-child{border-radius:0 6px 6px 0}.scx-psz button:hover{background:#EFF4FF;color:#2563EB}
 .scx-pop:not(.sm) .scx-dh{user-select:none}
 .scx-iew{display:grid;grid-template-columns:320px 1fr;gap:16px}.scx-iel h4{font-size:12px;margin-bottom:8px}
@@ -7692,7 +7702,9 @@ const SCX = {tile:'act', cg:'', q:'', mt:'', sort:null, lim:100, mon:0, day:'', 
 const SCX_ON = ['신규','재학','휴학'], SCX_ST = ['신규','재학','휴학','수료','중퇴','환불'];
 const SCX_CG = ['게임아트웍','게임원화','게임그래픽','게임기획','게임프로그래밍','게임QA','웹툰','웹소설','AI','기타','미지정'];
 const SCX_DW = '일월화수목금토';
-const SCX_HOL = new Set(['2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-03','2027-05-05','2027-05-13','2027-07-19','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
+const SCX_HOL = new Set(['2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
+const scNoHol = ds => { const f = ds.filter(x => !(SCX_HOL.has(x) && ![0,6].includes(scPd(x).getDay()))); return f.length ? f : ds; };
+const SCX_PAL = ['#1f47e6','#0e7c86','#c4660a','#c2185b','#5b7d16','#a8432b','#3949ab','#7b1fa2','#00838f','#6d4c41'];
 const scDec = v => String(v == null ? '' : v).replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)));
 const scDecDeep = o => typeof o === 'string' ? scDec(o) : Array.isArray(o) ? o.map(scDecDeep) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, scDecDeep(v)])) : o;
 const scEsc = v => scDec(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7729,7 +7741,7 @@ function scDerive(s) {
   const n = SCX.stun[s.no] || {}, t = scToday();
   const intra = s.st === '복학' ? '재학' : (s.st || '');
   const state = n.state || intra || '재학';
-  const cls = (Array.isArray(s.cls) ? s.cls : []).map(c => ({...c, ds: Array.isArray(c.ds) ? c.ds : []}));
+  const cls = (Array.isArray(s.cls) ? s.cls : []).map(c => ({...c, ds: String(c.dw || '').indexOf('/') >= 0 && c.e ? scCalcDs(c) : (Array.isArray(c.ds) ? scNoHol(c.ds) : [])}));
   const nc = cls.find(c => c.s >= t) || null, cur = cls.filter(c => c.s <= t && (c.e || c.s) >= t);
   const mentor = scNm(n.mentorTo || s.mentor), subs = String(s.sub||'').split(/[,·\/]/).map(scNm).filter(x => x && x !== mentor);
   const lastTouch = s.chg || '';
@@ -7864,10 +7876,24 @@ function buildStdoPage() {
 }
 
 /* ---- 개강 안내 (카톡 발송용 이미지 · 글) ---- */
+function scCalcDs(a) {
+  if (!a.s) return [];
+  const ph = String(a.dw || '').split('/').map(q => [...q].map(ch => SCX_DW.indexOf(ch)).filter(x => x >= 0)).filter(x => x.length);
+  if (!ph.length || !a.e) return [a.s];
+  const out = [], t = scPd(a.s), e = scPd(a.e), m0 = new Date(t.getTime()); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
+  for (let g = 0; g < 400 && t <= e; g++, t.setDate(t.getDate() + 1)) { const k = Math.floor(Math.round((t - m0) / 864e5) / 7); if (ph[Math.min(k, ph.length - 1)].includes(t.getDay())) out.push(scKey(t)); }
+  return out.length ? scNoHol(out) : [a.s];
+}
 function scImgCls(r) {
-  const t = scToday(), m1 = t.slice(0,8) + '01', off = (r.n.img && r.n.img.off) || [], on = (r.n.img && r.n.img.on) || [];
-  return r.cls.filter(c => (c.e || c.s) >= t || c.ds.some(x => x >= t) || c.s >= m1).map(c => { const k = [c.sub,c.s,c.tm].join('^'), def = c.s >= m1; return {...c, _k: k, on: off.includes(k) ? false : on.includes(k) ? true : def, _def: def}; })
-    .sort((a,b) => (a.ds[0] || a.s).localeCompare(b.ds[0] || b.s));
+  const t = scToday(), m1 = t.slice(0,8) + '01', G = r.n.img || {}, off = G.off || [], on = G.on || [], ov = G.ov || {};
+  const base = r.cls.filter(c => (c.e || c.s) >= t || c.ds.some(x => x >= t) || c.s >= m1).map(c => { const k = [c.sub,c.s,c.tm].join('^'), def = c.s >= m1; return {...c, _k: k, on: off.includes(k) ? false : on.includes(k) ? true : def, _def: def}; });
+  const adds = (G.add || []).filter(a => a && a.id).map(a => ({sub: a.sub, s: a.s, e: a.e || '', dw: a.dw || '', tm: a.tm || '', room: a.room || '', tch: a.tch || '', free: false, ds: scCalcDs(a), _k: 'add^' + a.id, _def: true, _custom: true, _id: a.id, on: !off.includes('add^' + a.id)}));
+  return base.concat(adds).map(c => { const o = ov[c._k], orig = {sub: c.sub, room: c.room, tch: c.tch, ds: c.ds};
+    if (!o) return {...c, _orig: orig};
+    const ex = o.ex || [], ad = o.ad || [], s2 = o.s || c.s, e2 = o.e || c.e; let ds0 = c.ds;
+    if (o.s || o.e) ds0 = /[일월화수목금토]/.test(c.dw || '') ? scCalcDs({s: s2, e: e2, dw: c.dw}) : c.ds.filter(x => x >= s2 && (!e2 || x <= e2));
+    return {...c, _orig: orig, _o: o, sub: o.sub || c.sub, room: o.room || c.room, tch: o.tch || c.tch, s: s2, e: e2, ds: [...new Set(ds0.filter(x => !ex.includes(x)).concat(ad))].sort()};
+  }).sort((a,b) => (a.ds[0] || a.s).localeCompare(b.ds[0] || b.s));
 }
 function scImgCv(r, C) {
   const t = scToday();
@@ -7912,6 +7938,60 @@ function scImgText(r, C) {
   const md2 = x => `${x.slice(5,7)}.${x.slice(8,10)}(${SCX_DW[scPd(x).getDay()]})`;
   return `[SBS아카데미게임학원 ${SCX_BRANCH} 개강 안내]\n${r.name} 학생\n\n` + C.map((c,i) => { const dws = [...new Set(c.ds.map(x => SCX_DW[scPd(x).getDay()]))]; return `${String(i+1).padStart(2,'0')} ${c.sub} (${dws.length === 1 ? '매주 ' + dws[0] : dws.join('·')})\n · 시간 ${(c.tm || '-').replace('-','~')} · 장소 ${c.room || '-'} · 강사 ${scNm(c.tch) || '-'} T\n · 일정 ${c.ds.map(md2).join(', ')}`; }).join('\n\n') + '\n\n※ 배정변경 및 휴학신청은 개강 3일 전까지 가능합니다.';
 }
+function scImgList(A) {
+  const q = k => scEsc(JSON.stringify(k)), pc = {}; let pi = 0;
+  A.filter(c => c.on && c.ds.length).forEach(c => { if (!(c.sub in pc)) pc[c.sub] = SCX_PAL[pi++ % SCX_PAL.length]; });
+  return A.map(c => { const k = c._k, ed = SCX.ied === k, o = c._o || {}, col = pc[c.sub] || '#cbd5e1';
+    let ed2 = '';
+    if (ed) {
+      const all = [...new Set([...(c._orig.ds || []), ...(o.ad || []), ...(o.ex || [])])].sort(), byM = {};
+      all.forEach(d => (byM[d.slice(0,7)] = byM[d.slice(0,7)] || []).push(d));
+      ed2 = `<div class="scx-ied">
+        <label>제목<input value="${scEsc(c.sub)}" onchange="window.SCX_IOV(${q(k)},'sub',this.value)" placeholder="예: 게임QA (강남지점 비대면)"></label>
+        <div class="scx-ir"><label>장소<input value="${scEsc(c.room)}" onchange="window.SCX_IOV(${q(k)},'room',this.value)"></label><label>강사<input value="${scEsc(scNm(c.tch))}" onchange="window.SCX_IOV(${q(k)},'tch',this.value)"></label></div>
+        <div class="scx-ir"><label>개강일<input type="date" value="${scEsc(c.s)}" onchange="window.SCX_IOV(${q(k)},'s',this.value)"></label><label>종강일<input type="date" value="${scEsc(c.e || '')}" onchange="window.SCX_IOV(${q(k)},'e',this.value)"></label></div>
+        <div class="scx-lg"><span style="color:${col};font-weight:700">● 수업일</span><span>▫ 회색 줄 = 휴강</span><span style="color:#16A34A">┄ 점선 = 추가한 날</span><span style="color:#DC2626">빨강 = 공휴일</span></div>
+        <div class="mute" style="margin:2px 0">날짜를 눌러서 휴강 / 복구 (평일 공휴일은 자동으로 빠져요)</div>
+        ${Object.keys(byM).map(m => `<div class="scx-mh">${+m.slice(0,4) !== new Date().getFullYear() ? m.slice(0,4) + '년 ' : ''}${+m.slice(5,7)}월</div>` + byM[m].map(d => `<span class="scx-dc ${c.ds.includes(d) ? ((o.ad || []).includes(d) ? 'a' : '') : 'x'} ${SCX_HOL.has(d) ? 'h' : ''}" style="--c:${col}" onclick="window.SCX_IDAY(${q(k)},'${d}')">${+d.slice(8,10)}(${SCX_DW[scPd(d).getDay()]})</span>`).join('')).join('') || '<span class="mute">날짜가 없어요</span>'}
+        <div class="scx-ir" style="margin-top:6px"><input type="date" id="scx-iad"><button class="scx-btn ghost sm" onclick="window.SCX_IDADD(${q(k)})">날짜 추가</button></div>
+        <div style="margin-top:6px;display:flex;gap:6px"><button class="scx-btn ghost sm" onclick="window.SCX_IRESET(${q(k)})">원래대로</button>${c._custom ? `<button class="scx-btn ghost sm" onclick="window.SCX_IDEL(${scEsc(JSON.stringify(c._id))})">이 수업 삭제</button>` : ''}</div></div>`;
+    }
+    return `<div class="scx-iec ${c.on ? '' : 'offc'}" style="--c:${col}"><div class="scx-ieh"><label><input type="checkbox" ${c.on ? 'checked' : ''} onchange="window.SCX_IMGTOG(${q(k)})"> <b>${scEsc(c.sub)}</b>${c._custom ? ' <span class="scx-tag">직접 추가</span>' : ''}${c._o ? ' <span class="scx-tag">수정됨</span>' : ''}</label><button class="scx-btn ghost sm" onclick="window.SCX_IEDIT(${q(k)})">${ed ? '닫기' : '고치기'}</button></div>
+      <div class="mute">${scMd(c.s)}${c.e && c.e !== c.s ? '~' + scMd(c.e) : ''} · ${scEsc(c.dw)} ${scEsc(c.tm)} · ${scEsc(c.room)}${c.tch ? ' · ' + scEsc(scNm(c.tch)) + ' T' : ''}</div>${ed2}</div>`;
+  }).join('') || '<p class="mute">이번 달 이후 배정된 수업이 없어요</p>';
+}
+function scImgAddForm() {
+  return `<h4 style="margin-top:14px">수업 직접 추가</h4><div class="scx-ied" style="border-top:0">
+    <div class="scx-ir"><label>과목<input id="scx-a-sub" placeholder="예: 면접클래스/게임"></label><label>강사<input id="scx-a-tch" placeholder="예: 김영규"></label></div>
+    <div class="scx-ir"><label>개강일<input type="date" id="scx-a-s"></label><label>종강일<input type="date" id="scx-a-e"></label></div>
+    <div style="margin:4px 0;font-size:12px">요일 ${[...SCX_DW].map((d,i) => `<label style="display:inline;margin-right:6px"><input type="checkbox" id="scx-a-d${i}"> ${d}</label>`).join('')}</div>
+    <div class="scx-ir"><label>시작 시간<input type="time" id="scx-a-st"></label><label>끝 시간<input type="time" id="scx-a-et"></label></div>
+    <label>강의장<input id="scx-a-room" placeholder="예: D강의장 / 6층"></label>
+    <div style="margin-top:6px"><button class="scx-btn" onclick="window.SCX_IADD()">수업 추가</button></div>
+    <div class="mute" style="margin-top:6px">요일을 고르지 않거나 종강일이 없으면 개강일 하루만 넣어요. 평일 공휴일은 자동으로 빠져요.</div></div>`;
+}
+function scImgG(r) { const g = r.n.img || {}; return {off: [...(g.off || [])], on: [...(g.on || [])], ov: {...(g.ov || {})}, add: [...(g.add || [])]}; }
+function scImgPut(no, G) {
+  const o = {}; if (G.off.length) o.off = G.off; if (G.on.length) o.on = G.on;
+  const ov = {}; Object.entries(G.ov).forEach(([k, v]) => { const x = {}; ['sub','room','tch','s','e'].forEach(f => { if (v[f]) x[f] = v[f]; }); if ((v.ex || []).length) x.ex = v.ex; if ((v.ad || []).length) x.ad = v.ad; if (Object.keys(x).length) ov[k] = x; });
+  if (Object.keys(ov).length) o.ov = ov; if (G.add.length) o.add = G.add;
+  scSet(no, 'img', Object.keys(o).length ? o : null); scImgEd();
+}
+const scImgCur = () => { const s = SCX.stud[SCX.ie]; return s ? scDerive(s) : null; };
+window.SCX_IEDIT = k => { SCX.ied = SCX.ied === k ? null : k; scImgEd(); };
+window.SCX_IOV = (k, f, v) => { const r = scImgCur(); if (!r) return; const G = scImgG(r), o = {...(G.ov[k] || {})}; v = String(v || '').trim(); if (v) o[f] = v; else delete o[f]; G.ov[k] = o; scImgPut(r.no, G); };
+window.SCX_IDAY = (k, d) => { const r = scImgCur(); if (!r) return; const c = scImgCls(r).find(x => x._k === k); if (!c) return; const G = scImgG(r), o = {...(G.ov[k] || {})}, ex = new Set(o.ex || []), ad = new Set(o.ad || []);
+  if (c.ds.includes(d)) { if (ad.has(d)) ad.delete(d); else ex.add(d); } else { if (ex.has(d)) ex.delete(d); else ad.add(d); }
+  o.ex = [...ex]; o.ad = [...ad]; G.ov[k] = o; scImgPut(r.no, G); };
+window.SCX_IDADD = k => { const v = (document.getElementById('scx-iad') || {}).value; if (!v) { scToast('추가할 날짜를 골라 주세요'); return; } const r = scImgCur(); if (!r) return; const c = scImgCls(r).find(x => x._k === k); if (!c || c.ds.includes(v)) return;
+  const G = scImgG(r), o = {...(G.ov[k] || {})}, ex = new Set(o.ex || []), ad = new Set(o.ad || []); if (ex.has(v)) ex.delete(v); else ad.add(v); o.ex = [...ex]; o.ad = [...ad]; G.ov[k] = o; scImgPut(r.no, G); };
+window.SCX_IRESET = k => { const r = scImgCur(); if (!r) return; const G = scImgG(r); delete G.ov[k]; scImgPut(r.no, G); };
+window.SCX_IDEL = id => { const r = scImgCur(); if (!r) return; const G = scImgG(r), k = 'add^' + id; G.add = G.add.filter(a => a.id !== id); delete G.ov[k]; G.off = G.off.filter(x => x !== k); SCX.ied = null; scImgPut(r.no, G); };
+window.SCX_IADD = () => { const g = i => (document.getElementById('scx-a-' + i) || {}).value || '', r = scImgCur(); if (!r) return;
+  if (!g('sub').trim() || !g('s')) { scToast('과목과 개강일은 꼭 넣어 주세요'); return; }
+  const dw = [...SCX_DW].filter((d, i) => (document.getElementById('scx-a-d' + i) || {}).checked).join(''), st = g('st'), et = g('et');
+  const a = {id: 'c' + Date.now().toString(36), sub: g('sub').trim(), tch: g('tch').trim(), s: g('s'), e: g('e'), dw, tm: st && et ? st + '~' + et : (st || ''), room: g('room').trim()};
+  const G = scImgG(r); G.add.push(a); scImgPut(r.no, G); scToast('수업을 추가했어요'); };
 function scImgEd() {
   const s = SCX.stud[SCX.ie]; let box = document.getElementById('scx-ie');
   if (!s) { if (box) box.remove(); SCX.ie = null; return; }
@@ -7922,7 +8002,7 @@ function scImgEd() {
   box.innerHTML = `<div class="scx-dim" onclick="window.SCX_IMG(null)"></div><div class="scx-pop">
     <div class="scx-dh"><div><h2>개강 안내 · ${scEsc(r.name)}</h2><div class="mute">보낼 수업을 고르고 이미지나 글을 복사해 카톡에 붙여넣으세요 · 수업 날짜는 요일로 계산한 예정일이라 휴강일은 빠지지 않아요</div></div>
       <div><span class="scx-psz"><button onclick="window.SCX_POPSZ('s')">작게</button><button onclick="window.SCX_POPSZ('m')">보통</button><button onclick="window.SCX_POPSZ('l')">크게</button></span> <button class="scx-btn" onclick="window.SCX_IMGDO('copy')">이미지 복사</button> <button class="scx-btn ghost" onclick="window.SCX_IMGDO('save')">이미지 저장</button> <button class="scx-btn ghost" onclick="window.SCX_IMGDO('text')">글로 복사</button> <button class="scx-x" onclick="window.SCX_IMG(null)">×</button></div></div>
-    <div class="scx-iew"><div class="scx-iel"><h4>보낼 수업</h4>${A.map(c => `<label class="scx-iec ${c.on ? '' : 'offc'}"><input type="checkbox" ${c.on ? 'checked' : ''} onchange="window.SCX_IMGTOG(${scEsc(JSON.stringify(c._k))})"> <b>${scEsc(c.sub)}</b><div class="mute">${scMd(c.s)}${c.e && c.e !== c.s ? '~' + scMd(c.e) : ''} · ${scEsc(c.dw)} ${scEsc(c.tm)} · ${scEsc(c.room)}${c.tch ? ' · ' + scEsc(scNm(c.tch)) + ' T' : ''}</div></label>`).join('') || '<p class="mute">이번 달 이후 배정된 수업이 없어요</p>'}</div>
+    <div class="scx-iew"><div class="scx-iel"><h4>보낼 수업</h4>${scImgList(A)}${scImgAddForm()}</div>
     <div class="scx-ier">${img}</div></div></div>`;
   scPopFx(box);
 }
@@ -7962,10 +8042,10 @@ window.SCX_POPSZ = k => {
   g.x = (vw - g.w) / 2; g.y = (vh - g.h) / 2; scPopPut(g); scPopApply(pop, g);
 };
 window.SCX_IMG = no => { SCX.ie = no; scImgEd(); };
-window.SCX_IMGTOG = k => { const s = SCX.stud[SCX.ie]; if (!s) return; const r = scDerive(s), c = scImgCls(r).find(x => x._k === k); if (!c) return;
-  const G = {off: [...((r.n.img && r.n.img.off) || [])].filter(x => x !== k), on: [...((r.n.img && r.n.img.on) || [])].filter(x => x !== k)};
+window.SCX_IMGTOG = k => { const r = scImgCur(); if (!r) return; const c = scImgCls(r).find(x => x._k === k); if (!c) return;
+  const G = scImgG(r); G.off = G.off.filter(x => x !== k); G.on = G.on.filter(x => x !== k);
   if (c.on) { if (c._def) G.off.push(k); } else if (!c._def) G.on.push(k);
-  scSet(r.no, 'img', G.off.length || G.on.length ? G : null); scImgEd(); };
+  scImgPut(r.no, G); };
 window.SCX_IMGDO = a => { const s = SCX.stud[SCX.ie]; if (!s) return; const r = scDerive(s), C = scImgCls(r).filter(c => c.on && c.ds.length); if (!C.length) { scToast('보낼 수업이 없어요'); return; }
   if (a === 'text') { scCopy(scImgText(r, C), '안내 글을 복사했어요 · 카톡 창에 붙여넣기 하세요'); return; }
   const cv = SCX._cv || scImgCv(r, C);
@@ -8066,8 +8146,9 @@ function SCX_BM(DB) {
               var c = { k: String(x.class_time_no), sub: clean(x.subject_short_name || s.assigned_subject_name).slice(0, 60), s: d10(s.start_date) || d10(x.start_date), e: d10(s.end_date) || d10(x.end_date),
                 dw: clean(x.class_day_type_name).slice(0, 12), tm: (clean(x.start_time) + '~' + clean(x.end_time)).replace(/^~$/, '').replace(/\s/g, ''), room: clean(x.classroom_name).slice(0, 20), tch: clean(x.teacher_name).slice(0, 20), free: s.free_class_yn === 'Y', ds: [] };
               if (!c.s) return;
-              var want = []; for (var i = 0; i < c.dw.length; i++) { var w = '일월화수목금토'.indexOf(c.dw.charAt(i)); if (w >= 0) want.push(w); }
-              if (want.length && c.e) { var t = new Date(c.s + 'T00:00:00'), e = new Date(c.e + 'T00:00:00'); for (var g = 0; g < 400 && t <= e; g++, t.setDate(t.getDate() + 1)) if (want.indexOf(t.getDay()) >= 0) c.ds.push(ymd(t)); }
+              var ph = String(c.dw).split('/').map(function (q) { var a = []; for (var i = 0; i < q.length; i++) { var w = '일월화수목금토'.indexOf(q.charAt(i)); if (w >= 0) a.push(w); } return a; }).filter(function (a) { return a.length; });
+              if (ph.length && c.e) { var t = new Date(c.s + 'T00:00:00'), e = new Date(c.e + 'T00:00:00'), m0 = new Date(t.getTime()); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
+                for (var g = 0; g < 400 && t <= e; g++, t.setDate(t.getDate() + 1)) { var k = Math.floor(Math.round((t - m0) / 864e5) / 7), want = ph[Math.min(k, ph.length - 1)]; if (want.indexOf(t.getDay()) >= 0) c.ds.push(ymd(t)); } }
               if (!c.ds.length) c.ds.push(c.s);
               var no = String(s.student_no), L2 = (byNo[no] = byNo[no] || []); if (!L2.some(function (y) { return y.k === c.k; })) { L2.push(c); ncls++; } });
           }).catch(function () {}); }); }, Promise.resolve());
