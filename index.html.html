@@ -7724,7 +7724,7 @@ function scCopyOld(txt, done) { const a = document.createElement('textarea'); a.
 /* ---- 데이터 불러오기 (지점운영 탭을 처음 열 때 한 번 연결) ---- */
 function scLoad() {
   if (SCX.loaded) return; SCX.loaded = true;
-  const re = () => { if (scIsOn()) scRerender(); };
+  const re = () => { clearTimeout(re._t); re._t = setTimeout(() => { if (scIsOn()) scRerender(); }, 150); };
   onValue(ref(db, 'stud2026'), s => { SCX.stud = scDecDeep(s.val() || {}); re(); });
   onValue(ref(db, 'stun2026'), s => { SCX.stun = s.val() || {}; re(); });
   onValue(ref(db, 'stuMeta2026'), s => { SCX.meta = s.val() || {}; re(); });
@@ -7997,7 +7997,11 @@ function scImgEd() {
   if (!s) { if (box) box.remove(); SCX.ie = null; return; }
   const r = scDerive(s), A = scImgCls(r), C = A.filter(c => c.on && c.ds.length);
   let img = '<p class="mute scx-pad">보낼 수업을 하나 이상 골라 주세요</p>'; SCX._cv = null;
-  if (C.length) { SCX._cv = scImgCv(r, C); img = `<img src="${SCX._cv.toDataURL('image/png')}" alt="개강 안내 이미지">`; }
+  if (C.length) {
+    const key = r.no + '|' + r.name + '|' + JSON.stringify(C.map(c => [c.sub, c.s, c.e, c.dw, c.tm, c.room, c.tch, c.ds]));
+    if (SCX._ck !== key) { const cv = scImgCv(r, C); SCX._ck = key; SCX._cvC = cv; SCX._cu = cv.toDataURL('image/png'); }
+    SCX._cv = SCX._cvC; img = `<img src="${SCX._cu}" alt="개강 안내 이미지">`;
+  }
   if (!box) { box = document.createElement('div'); box.id = 'scx-ie'; document.body.appendChild(box); }
   box.innerHTML = `<div class="scx-dim" onclick="window.SCX_IMG(null)"></div><div class="scx-pop">
     <div class="scx-dh"><div><h2>개강 안내 · ${scEsc(r.name)}</h2><div class="mute">보낼 수업을 고르고 이미지나 글을 복사해 카톡에 붙여넣으세요 · 수업 날짜는 요일로 계산한 예정일이라 휴강일은 빠지지 않아요</div></div>
