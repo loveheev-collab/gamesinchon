@@ -1383,7 +1383,7 @@ function renderBoardPage() {
       + '<div style="font-size:19px;font-weight:700;color:var(--text)">' + (p.pinned?'<span style="color:#D97706">★ </span>':'') + _bdEsc(p.title) + '</div></div>'
       + (sub ? '<div style="background:#EEF4FC;padding:9px 20px;font-size:13px;font-weight:600;color:#1E3A5F"><span style="background:#1E3A5F;color:#fff;font-size:11px;padding:1px 7px;border-radius:5px;margin-right:8px">일정</span>' + sub + '</div>' : '')
       + '<div style="padding:12px 20px;font-size:11px;color:var(--text3);line-height:1.7;border-bottom:1px solid var(--border)"><b style="color:var(--text2)">작성</b> ' + _bdEsc(p.date||'') + (p.until?' &nbsp; <b style="color:var(--text2)">게시 기간</b> ' + _bdEsc(p.from||p.date||'') + ' ~ ' + _bdEsc(p.until):'') + '</div>'
-      + _bdBodyHTML(p)
+      + _bdBodyHTML(p) + _bdAttHTML(p, _BBS.sel)
       + '<div style="margin:0 20px 20px;background:#F5F7FB;border-radius:10px;padding:12px 14px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">확인 ' + done.length + ' / ' + mem.length + '명</div>'
       + '<div style="font-size:12px;color:var(--text2);line-height:1.7">확인 ' + (done.join(' · ')||'—') + '</div>'
       + (todo.length ? '<div style="font-size:12px;color:#B45309;line-height:1.7">미확인 ' + todo.join(' · ') + '</div>' : '<div style="font-size:12px;font-weight:700;margin-top:4px">모두 확인했어요! 감사합니다</div>')
@@ -1514,6 +1514,89 @@ document.addEventListener('paste', function (ev) {
   ev.preventDefault(); const t = (ev.clipboardData || window.clipboardData).getData('text/plain') || '';
   try { document.execCommand('insertText', false, t); } catch (x) {}
 }, true);
+/* ---- 글 첨부파일 (작은 파일, 3MB까지) + 글쓰기 창 크기·위치 조절 ---- */
+const _ATT_MAX = 3 * 1024 * 1024;
+const _fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+window._bdAtt = {keep: {}, add: [], del: []};
+function _bdAttHTML(p, id) {
+  const f = p && p.files; if (!f || !Object.keys(f).length) return '';
+  return '<div style="margin:0 20px 14px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg2)"><div style="font-size:12px;font-weight:700;margin-bottom:6px">첨부파일</div>'
+    + Object.entries(f).map(([fid, m]) => '<div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _bdEsc(m.name) + ' <span style="color:var(--text3);font-size:11px">' + _fmtSize(m.size || 0) + '</span></span><button onclick="window.bdDl(\'' + id + '\',\'' + fid + '\',this)" style="padding:3px 12px;border:1px solid var(--border);border-radius:7px;background:#fff;font-size:12px;cursor:pointer;font-family:inherit">다운로드</button></div>').join('') + '</div>';
+}
+window.bdDl = async function (id, fid, btn) {
+  const m = BPOST[id] && BPOST[id].files && BPOST[id].files[fid]; if (!m) return;
+  const old = btn ? btn.textContent : ''; if (btn) { btn.textContent = '받는 중…'; btn.disabled = true; }
+  try {
+    const s = await get(ref(db, 'bfile2025/' + fid)), v = s.val(), b64 = v && v.d;
+    if (!b64) { alert('파일을 찾을 수 없어요. 다시 올려 주세요.'); return; }
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], {type: m.type || 'application/octet-stream'})), a = document.createElement('a');
+    a.href = url; a.download = m.name || 'file'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch (e) { alert('파일을 받지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+  finally { if (btn) { btn.textContent = old; btn.disabled = false; } }
+};
+function _bdAttEditor(x) {
+  window._bdAtt = {keep: Object.assign({}, (x && x.files) || {}), add: [], del: []};
+  return '<label style="font-size:11px;color:var(--text3);display:block;margin:10px 0 3px">첨부파일 (PDF·PPT·문서 등, 파일당 3MB까지)</label>'
+    + '<div style="display:flex;align-items:center;gap:8px"><button type="button" onclick="document.getElementById(\'bd-file\').click()" style="padding:5px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:12px;cursor:pointer;font-family:inherit">+ 파일 선택</button><input id="bd-file" type="file" multiple style="display:none" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.hwp,.hwpx,.txt,.zip,.png,.jpg,.jpeg" onchange="window.bdFilePick(this)"></div>'
+    + '<div id="bd-att-list" style="margin-top:4px">' + _bdAttList() + '</div>';
+}
+function _bdAttList() {
+  const A = window._bdAtt, rows = [];
+  Object.entries(A.keep).forEach(([fid, m]) => rows.push([m.name, m.size, "bdFileDel('" + fid + "',false)"]));
+  A.add.forEach((a, i) => rows.push([a.name, a.size, 'bdFileDel(' + i + ',true)']));
+  return rows.map(([n, s, act]) => '<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _bdEsc(n) + ' <span style="color:var(--text3);font-size:11px">' + _fmtSize(s || 0) + '</span></span><span onclick="window.' + act + '" style="cursor:pointer;color:#DC2626;font-size:13px" title="빼기">✕</span></div>').join('');
+}
+window.bdFilePick = function (inp) {
+  const hint = document.getElementById('bd-hint'); const files = Array.from(inp.files || []); inp.value = '';
+  files.forEach(f => {
+    if (f.size > _ATT_MAX) { if (hint) hint.textContent = '"' + f.name + '" 은(는) ' + _fmtSize(f.size) + '라 올릴 수 없어요. 3MB 이하만 가능해요. 큰 파일은 드라이브 링크를 글에 붙여 주세요.'; return; }
+    const rd = new FileReader();
+    rd.onload = () => { window._bdAtt.add.push({fid: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name, size: f.size, type: f.type, data: String(rd.result).split(',')[1] || ''}); const l = document.getElementById('bd-att-list'); if (l) l.innerHTML = _bdAttList(); if (hint) hint.textContent = ''; };
+    rd.onerror = () => { if (hint) hint.textContent = '"' + f.name + '" 을(를) 읽지 못했어요.'; };
+    rd.readAsDataURL(f);
+  });
+};
+window.bdFileDel = function (k, isNew) {
+  const A = window._bdAtt;
+  if (isNew) A.add.splice(k, 1); else { delete A.keep[k]; A.del.push(k); }
+  const l = document.getElementById('bd-att-list'); if (l) l.innerHTML = _bdAttList();
+};
+/* 글쓰기 창: 끌어서 이동 · 모서리로 크기 조절 · 작게/보통/크게 · 기억 */
+const _BDG = 'bdPopGeo';
+const _bdGeoGet = () => { try { return JSON.parse(localStorage.getItem(_BDG) || 'null'); } catch (e) { return null; } };
+const _bdGeoPut = g => { try { if (g) localStorage.setItem(_BDG, JSON.stringify(g)); else localStorage.removeItem(_BDG); } catch (e) {} };
+function _bdGeoApply(box, g) {
+  if (!g) { ['position','left','top','width','height','maxHeight','maxWidth'].forEach(k => box.style[k] = ''); box.style.width = '560px'; box.style.maxHeight = '90vh'; box.style.maxWidth = '92vw'; return; }
+  const vw = innerWidth, vh = innerHeight, w = Math.max(420, Math.min(g.w, vw - 8)), h = Math.max(300, Math.min(g.h, vh - 8));
+  box.style.position = 'fixed'; box.style.maxWidth = 'none'; box.style.maxHeight = 'none';
+  box.style.width = w + 'px'; box.style.height = h + 'px'; box.style.left = Math.max(0, Math.min(g.x, vw - w)) + 'px'; box.style.top = Math.max(0, Math.min(g.y, vh - 60)) + 'px';
+  window._bdQuiet = Date.now() + 700;
+}
+function _bdPopFx(m) {
+  const box = m.firstElementChild; if (!box) return;
+  box.style.resize = 'both'; box.style.display = 'flex'; box.style.flexDirection = 'column'; box.style.minWidth = '420px'; box.style.minHeight = '300px';
+  Array.from(box.children).forEach(c => { c.style.flexShrink = '0'; });
+  const ed = box.querySelector('#bd-body'); if (ed) { ed.style.flex = '1 1 auto'; ed.style.flexShrink = '1'; ed.style.maxHeight = 'none'; ed.style.minHeight = '120px'; }
+  const cur = () => { const r = box.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; };
+  const g0 = _bdGeoGet(); if (g0) _bdGeoApply(box, g0);
+  const hd = box.firstElementChild; hd.style.cursor = 'move'; hd.style.userSelect = 'none';
+  hd.addEventListener('pointerdown', e => {
+    if (e.target.closest('button,[onclick]')) return;
+    const r0 = cur(), sx = e.clientX, sy = e.clientY; e.preventDefault();
+    const mv = ev => _bdGeoApply(box, {...r0, x: r0.x + ev.clientX - sx, y: r0.y + ev.clientY - sy});
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); _bdGeoPut(cur()); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+  let t = 0;
+  if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (box.isConnected && box.style.height && Date.now() > (window._bdQuiet || 0)) _bdGeoPut(cur()); }, 250); }).observe(box);
+}
+window.bdSz = function (k) {
+  const m = document.getElementById('bd-modal'), box = m && m.firstElementChild; if (!box) return;
+  if (k === 'm') { _bdGeoPut(null); _bdGeoApply(box, null); box.style.height = ''; return; }
+  const vw = innerWidth, vh = innerHeight, g = k === 's' ? {w: Math.min(520, vw - 8), h: Math.min(480, vh - 8)} : {w: vw * 0.96, h: vh * 0.94};
+  g.x = (vw - g.w) / 2; g.y = (vh - g.h) / 2; _bdGeoPut(g); _bdGeoApply(box, g);
+};
 function _bdModal(inner, w) {
   window.bdClose();
   const m = document.createElement('div');
@@ -1532,7 +1615,7 @@ window.bdOpen = function(id, presetCat) {
   const lb = 'font-size:11px;color:var(--text3);display:block;margin:10px 0 3px';
   const v = k => _bdEsc(x && x[k]);
   const cat = x ? x.cat : (presetCat || _BBS.cat || '공지사항');
-  const h = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">' + (x?'글 수정':'글 쓰기') + '</b><span onclick="window.bdClose()" style="cursor:pointer;font-size:18px;color:var(--text3)">✕</span></div>'
+  const h = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">' + (x?'글 수정':'글 쓰기') + '</b><span style="display:flex;align-items:center;gap:5px"><button type="button" onclick="window.bdSz(\'s\')" style="padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:11px;cursor:pointer;font-family:inherit">작게</button><button type="button" onclick="window.bdSz(\'m\')" style="padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:11px;cursor:pointer;font-family:inherit">보통</button><button type="button" onclick="window.bdSz(\'l\')" style="padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:11px;cursor:pointer;font-family:inherit">크게</button><span onclick="window.bdClose()" style="cursor:pointer;font-size:18px;color:var(--text3);margin-left:4px">✕</span></span></div>'
     + '<label style="' + lb + '">분류</label><select id="bd-cat" style="' + inp + '">' + BCATS.map(([c]) => '<option' + (c===cat?' selected':'') + '>' + c + '</option>').join('') + '</select>'
     + '<label style="' + lb + '">제목</label><input id="bd-title" style="' + inp + '" value="' + v('title') + '">'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label style="' + lb + '">일정 날짜 (개강일·행사일, 선택)</label><input id="bd-start" type="date" style="' + inp + '" value="' + v('start') + '"></div>'
@@ -1540,13 +1623,14 @@ window.bdOpen = function(id, presetCat) {
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label style="' + lb + '">장소 (선택)</label><input id="bd-place" style="' + inp + '" value="' + v('place') + '"></div>'
     + '<div><label style="' + lb + '">게시 종료일 (선택)</label><input id="bd-until" type="date" style="' + inp + '" value="' + v('until') + '"></div></div>'
     + '<label style="' + lb + '">내용</label>' + _bdToolbar() + '<div id="bd-body" class="bd-ed" contenteditable="true" data-ph="내용을 입력하세요" onpaste="">' + (x ? (x.html ? _bdClean(x.html) : _bdEsc(x.body || '').replace(/\n/g, '<br>')) : '') + '</div>'
-    + '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:10px"><input id="bd-pin" type="checkbox"' + (x && x.pinned ? ' checked' : '') + '> 중요 글로 맨 위에 고정</label>'
+    + _bdAttEditor(x) + '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:10px"><input id="bd-pin" type="checkbox"' + (x && x.pinned ? ' checked' : '') + '> 중요 글로 맨 위에 고정</label>'
     + '<div id="bd-hint" style="font-size:11px;color:#DC2626;margin-top:6px;min-height:14px"></div>'
     + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button onclick="window.bdClose()" style="padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--bg);font-size:12px;cursor:pointer;font-family:inherit">취소</button>'
     + '<button onclick="window.bdSave(\'' + (id||'') + '\')" style="padding:6px 16px;border-radius:7px;border:none;background:#1E3A5F;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">저장</button></div>';
   _bdModal(h, 560);
+  const _m = document.getElementById('bd-modal'); if (_m) _bdPopFx(_m);
 };
-window.bdSave = function(id) {
+window.bdSave = async function(id) {
   const g = k => { const e = document.getElementById(k); return e ? (e.type === 'checkbox' ? e.checked : (e.value || '').trim()) : ''; };
   const hint = document.getElementById('bd-hint');
   const ed = document.getElementById('bd-body'), bodyTxt = ed ? (ed.innerText || '').replace(/\u00a0/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : '';
@@ -1555,7 +1639,16 @@ window.bdSave = function(id) {
   let t = (g('bd-time') || '').replace(/[^0-9]/g, '');
   if (t) { if (t.length <= 2) t = t.padStart(2,'0') + ':00'; else { t = t.padStart(4,'0'); t = t.slice(0,2) + ':' + t.slice(2,4); } }
   const obj = {cat:g('bd-cat'), title:g('bd-title'), body:bodyTxt, html:bodyHtml, start:g('bd-start'), time:t, place:g('bd-place'), until:g('bd-until'), pinned:g('bd-pin')};
-  if (id) { Object.assign(BPOST[id], obj); update(ref(db, 'bpost2025/' + id), obj); _BBS.sel = id; }
+  const A = window._bdAtt || {keep: {}, add: [], del: []}, files = Object.assign({}, A.keep);
+  if (A.add.length || A.del.length) {
+    const sb = document.querySelector('#bd-modal button[onclick^="window.bdSave"]'); if (sb) { sb.disabled = true; sb.textContent = '올리는 중…'; }
+    try {
+      for (const a of A.add) { await set(ref(db, 'bfile2025/' + a.fid), {d: a.data}); files[a.fid] = {name: a.name, size: a.size, type: a.type}; }
+      for (const fid of A.del) { try { await remove(ref(db, 'bfile2025/' + fid)); } catch (e) {} }
+    } catch (e) { if (sb) { sb.disabled = false; sb.textContent = '저장'; } hint.textContent = '파일을 올리지 못했어요. 파일이 너무 크거나 연결이 끊겼을 수 있어요. 다시 시도해 주세요.'; return; }
+  }
+  if (Object.keys(files).length) obj.files = files; else if (id) obj.files = null;
+  if (id) { Object.assign(BPOST[id], obj); if (!obj.files) delete BPOST[id].files; update(ref(db, 'bpost2025/' + id), obj); _BBS.sel = id; }
   else {
     const nid = Math.random().toString(36).slice(2,10);
     obj.ts = Date.now(); obj.date = todayStr(); obj.from = obj.date;
@@ -1567,6 +1660,7 @@ window.bdSave = function(id) {
 window.bdDel = function(id) {
   const b = document.getElementById('bd-del'); if (!b) return;
   if (b.dataset.ok !== '1') { if (!_bdAuth()) return; b.dataset.ok = '1'; b.textContent = '정말 삭제'; b.style.background = '#DC2626'; b.style.color = '#fff'; return; }
+  { const ff = BPOST[id] && BPOST[id].files; if (ff) Object.keys(ff).forEach(fid => { try { remove(ref(db, 'bfile2025/' + fid)); } catch (e) {} }); }
   delete BPOST[id]; remove(ref(db, 'bpost2025/' + id)); _BBS.sel = null;
   renderBoards(); renderBoardPage();
 };
