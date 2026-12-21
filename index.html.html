@@ -2157,7 +2157,7 @@ function _wkCard(c, gap) {
     const chip = (st, i) => '<span style="padding:2px 9px;border-radius:9px;font-size:11px;font-weight:700;' + (st === 'win' ? 'background:#FEF3C7;color:#B45309' : st === 'lose' ? 'background:#FEE2E2;color:#B91C1C;text-decoration:line-through' : 'background:#F1F4FA;color:#8A94AD') + '">' + (i + 1) + '주차' + (st === 'win' ? ' 1등' : '') + '</span>';
     h += '<div style="font-size:12px;font-weight:800;color:#1E3A5F;margin:2px 0 5px">전 주차 1등 도전 (4주 모두 1등이면 추가 ' + _man(rew.all) + ')</div><div style="display:flex;gap:6px;align-items:center;font-size:12px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px 12px;flex-wrap:wrap"><b>' + _bdEsc(D.cand.name) + '</b>' + D.cand.chips.map(chip).join('') + '<span style="margin-left:auto;color:var(--text3)">' + (D.cand.all ? '추가보상 ' + _man(rew.all) + ' 확정' : D.cand.chips.indexOf('lose') >= 0 ? '도전 종료' : '4주 연속 1등 시 추가보상') + '</span></div>';
   }
-  return h + _rtBox(c) + '</div>';
+  return h + _stkBox(c, false) + _rtBox(c) + '</div>';
 }
 window.ctWk = function(w) { _CTS.wk = w; renderBoards(); if (document.getElementById('ct-body')) renderContestPage(); };
 window.ctWkSet = function(path, v, type) {
@@ -2169,6 +2169,119 @@ window.ctWkSet = function(path, v, type) {
   o[leaf] = val;
   update(ref(db, 'contest2025/' + _CTS.sel + (parts.length ? '/' + parts.join('/') : '')), {[leaf]: val}).catch(err => alert('저장 실패: ' + err.message));
   _ctPatch(); renderBoards();
+};
+// ── 연속 달성(일 목표) ───────────────────────────
+function _stkNew() {
+  const y = todayStr().slice(0, 4), dg = {}, cg = {};
+  const g = [4700000, 4700000, 4600000, 3000000];
+  TM_CFG.forEach((t, i) => { dg[t.name] = g[i] || 0; cg[t.name] = (g[i] || 0) * 2; });
+  return {start:y + '-12-21', end:y + '-12-31', cs:y + '-12-25', ce:y + '-12-27', dg:dg, cg:cg, rew:{3:50000, 4:100000, 5:150000, 6:200000, 7:300000}, d:{}};
+}
+function _stkRew(s, n) { const r = s.rew || {}; return n >= 7 ? N(r[7]) : n >= 3 ? N(r[n]) : 0; }
+function _stkData(c) {
+  const s = c.stk, today = todayStr(), teams = TM_CFG.map(t => t.name), D = s.d || {};
+  const combo = !!(s.cs && s.ce && s.cs <= s.ce && s.cs >= s.start && s.ce <= s.end);
+  const units = []; let d = s.start, n = 0;
+  while (d && s.end && d <= s.end && n++ < 62) {
+    if (combo && d === s.cs) { const ds = []; for (let x = s.cs; x <= s.ce; x = _gnAdd(x, 1)) ds.push(x); units.push({combo:true, start:s.cs, end:s.ce, dates:ds}); d = _gnAdd(s.ce, 1); continue; }
+    units.push({combo:false, start:d, end:d, dates:[d]}); d = _gnAdd(d, 1);
+  }
+  units.forEach(u => {
+    u.started = u.start <= today; u.ended = u.end < today; u.sales = {}; u.goal = {};
+    teams.forEach(t => { u.sales[t] = u.dates.reduce((a, dt) => a + N((D[dt] || {})[t]), 0); u.goal[t] = N(((u.combo ? s.cg : s.dg) || {})[t]); });
+    u.bSales = teams.reduce((a, t) => a + u.sales[t], 0); u.bGoal = teams.reduce((a, t) => a + u.goal[t], 0);
+    u.has = u.bSales > 0; u.bOk = u.bGoal > 0 && u.bSales >= u.bGoal;
+  });
+  const rows = teams.map(t => {
+    let streak = 0, used = false, stop = false, pay = 0; const cells = [];
+    units.forEach(u => {
+      if (stop || !u.started) { cells.push({st:'wait'}); return; }
+      if (u.goal[t] > 0 && u.sales[t] >= u.goal[t]) { streak++; cells.push({st:'ok'}); return; }
+      if (!u.ended || !u.has) { cells.push({st:'pend'}); stop = true; return; }
+      if (u.bOk && !used) { used = true; cells.push({st:'sh'}); return; }
+      pay += _stkRew(s, streak); streak = 0; cells.push({st:'no'});
+    });
+    return {team:t, streak:streak, used:used, pay:pay + _stkRew(s, streak), cells:cells};
+  });
+  return {units:units, rows:rows, teams:teams};
+}
+function _stkTable(c, big) {
+  const s = c.stk, D = _stkData(c), fs = big ? 15 : 12, pd = big ? 10 : 6;
+  const wd = ['일', '월', '화', '수', '목', '금', '토'];
+  const sty = {ok:['#DCFCE7', '#15803D', '✓'], no:['#FEE2E2', '#B91C1C', '✕'], sh:['#FEF3C7', '#B45309', '보호'], pend:['#E0ECFF', '#1D4ED8', '진행'], wait:['#F1F4FA', '#8A94AD', '-']};
+  const lab = dt => dt.slice(8).replace(/^0/, '');
+  let h = '<table style="width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:' + fs + 'px"><tr><th style="width:' + (big ? 70 : 48) + 'px"></th>';
+  D.units.forEach(u => {
+    h += '<th style="font-size:' + (fs - 1) + 'px;font-weight:600;color:#6B7794;line-height:1.3;padding:2px 0' + (u.combo ? ';width:' + (big ? 150 : 100) + 'px' : '') + '">' + (u.combo ? lab(u.start) + '~' + lab(u.end) + ' 합산' : lab(u.start) + '<br>' + wd[new Date(u.start + 'T00:00:00Z').getUTCDay()]) + '</th>';
+  });
+  h += '<th style="width:' + (big ? 60 : 44) + 'px;font-size:' + (fs - 1) + 'px;color:#6B7794">연속</th><th style="width:' + (big ? 80 : 56) + 'px;font-size:' + (fs - 1) + 'px;color:#6B7794">보상</th><th style="width:' + (big ? 70 : 52) + 'px;font-size:' + (fs - 1) + 'px;color:#6B7794">보호권</th></tr>';
+  h += '<tr><td style="font-weight:800;text-align:left;padding:' + pd + 'px 2px">지점</td>' + D.units.map(u => '<td style="text-align:center;font-size:' + (fs - 2) + 'px;line-height:1.3;color:' + (u.has ? (u.bOk ? '#15803D' : '#475569') : '#B0B8CC') + ';font-weight:700">' + (u.has ? _man(u.bSales) : '-') + '</td>').join('') + '<td></td><td></td><td></td></tr>';
+  D.rows.forEach(r => {
+    h += '<tr><td style="font-weight:800;text-align:left;padding:' + pd + 'px 2px">' + _bdEsc(r.team) + '</td>';
+    r.cells.forEach((x, i) => { const u = D.units[i], z = sty[x.st]; h += '<td title="' + (x.st === 'wait' ? '' : '순매출 ' + F(u.sales[r.team]) + ' / 목표 ' + F(u.goal[r.team])) + '" style="background:' + z[0] + ';color:' + z[1] + ';text-align:center;border-radius:6px;padding:' + pd + 'px 0;font-weight:800">' + z[2] + '</td>'; });
+    h += '<td style="text-align:center;font-weight:900;font-size:' + (fs + 1) + 'px">' + r.streak + '일</td><td style="text-align:center;font-size:' + (fs - 1) + 'px;font-weight:700;color:' + (r.pay ? '#B45309' : '#8A94AD') + '">' + (r.pay ? _man(r.pay) : '-') + '</td><td style="text-align:center;font-size:' + (fs - 1) + 'px;color:' + (r.used ? '#B45309' : '#475569') + '">' + (r.used ? '사용함' : '1회 남음') + '</td></tr>';
+  });
+  return h + '</table>';
+}
+function _stkRule(s) {
+  const r = s.rew || {};
+  return '보상: 3일 ' + _man(r[3]) + ' · 4일 ' + _man(r[4]) + ' · 5일 ' + _man(r[5]) + ' · 6일 ' + _man(r[6]) + ' · 7일 이상 ' + _man(r[7]) + ' (끊긴 기록도 그 길이만큼 지급)<br>보호권: 팀이 미달성인 날 지점 목표를 달성하면 기록이 유지돼요(그날은 달성일에 불포함, 팀당 1회).';
+}
+function _stkBox(c, big) {
+  if (!c.stk) return '';
+  const s = c.stk, rng = x => x ? x.slice(5).replace('-', '/') : '';
+  return '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:' + (big ? '14px 16px' : '10px 12px') + ';margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><b style="font-size:' + (big ? 18 : 13) + 'px;color:#1E3A5F">연속 달성 컨테스트</b><span style="font-size:' + (big ? 14 : 11) + 'px;color:#6B7794">' + rng(s.start) + ' ~ ' + rng(s.end) + ' · 팀 일 목표 연속 달성</span></div>' + _stkTable(c, big) + '<div style="font-size:' + (big ? 13 : 11) + 'px;color:#6B7794;line-height:1.6;margin-top:6px">' + _stkRule(s) + '</div></div>';
+}
+function _stkPage(c, inp, dis, lock) {
+  const box = 'background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:12px';
+  if (!c.stk) return '<div style="' + box + ';display:flex;align-items:center;gap:10px"><b style="font-size:13px;color:#1E3A5F">연속 달성 컨테스트</b><span style="font-size:12px;color:var(--text3);flex:1">팀 일 목표를 연속으로 달성하면 보상을 주는 항목이에요.</span><button' + dis + ' onclick="window.ctStkAdd()" style="padding:5px 14px;border-radius:14px;border:none;background:#16A34A;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ 연속 달성 추가</button></div>';
+  const s = c.stk, D = _stkData(c), teams = D.teams;
+  const f = (lbl, path, v, kind, re) => '<div style="background:#F8FAFD;border:1px solid var(--border);border-radius:9px;padding:6px 8px"><div style="font-size:10.5px;color:var(--text2);font-weight:700;margin-bottom:2px">' + lbl + '</div><input class="ct-in" style="' + inp + (kind === 'num' ? ';text-align:right' : '') + '" ' + (kind === 'date' ? 'type="date"' : 'type="text"') + (kind === 'num' ? ' inputmode="numeric" oninput="formatBizInp(this)" value="' + _ctFmt(v) + '"' : ' value="' + _bdEsc(v || '') + '"') + dis + ' onchange="window.ctStk(\'' + path + '\',this.value,\'' + (kind === 'num' ? 'num' : 't') + '\',' + (re ? 1 : 0) + ')"></div>';
+  const grid = n => 'display:grid;grid-template-columns:repeat(' + n + ',1fr);gap:8px;margin-bottom:8px';
+  let h = '<div style="' + box + '"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px;color:#1E3A5F">연속 달성 컨테스트</b><button' + dis + ' onclick="window.ctStkDel()" style="padding:3px 10px;border-radius:12px;border:1px solid #FECACA;background:#fff;color:#B91C1C;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">이 항목 빼기</button></div>';
+  h += '<div style="' + grid(4) + '">' + f('시작일', 'stk/start', s.start, 'date', 1) + f('종료일', 'stk/end', s.end, 'date', 1) + f('합산 구간 시작', 'stk/cs', s.cs, 'date', 1) + f('합산 구간 끝', 'stk/ce', s.ce, 'date', 1) + '</div>';
+  h += '<div style="font-size:11px;font-weight:800;color:#475569;margin:2px 0 4px">팀 일 목표 (원)</div><div style="' + grid(teams.length) + '">' + teams.map(t => f(t, 'stk/dg/' + t, (s.dg || {})[t], 'num')).join('') + '</div>';
+  h += '<div style="font-size:11px;font-weight:800;color:#475569;margin:2px 0 4px">합산 구간 팀 목표 (원)</div><div style="' + grid(teams.length) + '">' + teams.map(t => f(t, 'stk/cg/' + t, (s.cg || {})[t], 'num')).join('') + '</div>';
+  h += '<div style="font-size:11px;font-weight:800;color:#475569;margin:2px 0 4px">연속 달성 보상 (원)</div><div style="' + grid(5) + '">' + [3, 4, 5, 6, 7].map(k => f(k + '일' + (k === 7 ? ' 이상' : ''), 'stk/rew/' + k, (s.rew || {})[k], 'num')).join('') + '</div>';
+  h += '<div style="font-size:11px;font-weight:800;color:#475569;margin:6px 0 4px">팀별 일 순매출 입력 (원) · 합산 구간은 날짜별로 넣으면 자동으로 더해요</div>';
+  const th = 'background:#DBE4F5;padding:6px;border:1px solid #fff;font-size:12px;font-weight:700';
+  const wd = ['일', '월', '화', '수', '목', '금', '토'];
+  h += '<table style="width:100%;border-collapse:collapse"><tr><th style="' + th + ';width:90px">날짜</th>' + teams.map(t => '<th style="' + th + '">' + _bdEsc(t) + '</th>').join('') + '<th style="' + th + ';width:110px">지점 합계</th></tr>';
+  for (let d = s.start, n = 0; d && s.end && d <= s.end && n++ < 62; d = _gnAdd(d, 1)) {
+    const inCombo = s.cs && s.ce && d >= s.cs && d <= s.ce;
+    h += '<tr><td style="background:' + (inCombo ? '#FEF3C7' : '#EAF3E3') + ';border:1px solid #fff;text-align:center;font-size:12px;font-weight:700;padding:4px">' + d.slice(5).replace('-', '/') + ' (' + wd[new Date(d + 'T00:00:00Z').getUTCDay()] + ')</td>'
+      + teams.map(t => '<td style="background:#EAF3E3;border:1px solid #fff;padding:3px 5px"><input class="ct-in" style="' + inp + ';text-align:right" inputmode="numeric" value="' + _ctFmt(((s.d || {})[d] || {})[t]) + '"' + dis + ' oninput="formatBizInp(this)" onchange="window.ctWkSet(\'stk/d/' + d + '/' + t.replace(/'/g, "\\'") + '\',this.value,\'num\')"></td>').join('')
+      + '<td id="stk-sum-' + d + '" style="border:1px solid #fff;text-align:right;padding:4px 8px;font-size:12px;font-weight:800"></td></tr>';
+  }
+  h += '</table><div style="font-size:11px;color:var(--text3);margin-top:6px">※ 노란 날짜가 합산 구간이에요. 칸을 비우면 0으로 계산해요.</div>';
+  h += '<div id="stk-res" style="margin-top:10px"></div></div>';
+  return h;
+}
+function _stkPatch(c) {
+  if (!c.stk) return;
+  const s = c.stk, teams = TM_CFG.map(t => t.name), r = document.getElementById('stk-res');
+  if (r) r.innerHTML = _stkTable(c, false) + '<div style="font-size:11px;color:#6B7794;line-height:1.6;margin-top:6px">' + _stkRule(s) + '</div>';
+  for (let d = s.start, n = 0; d && s.end && d <= s.end && n++ < 62; d = _gnAdd(d, 1)) {
+    const e = document.getElementById('stk-sum-' + d); if (!e) continue;
+    const v = teams.reduce((a, t) => a + N(((s.d || {})[d] || {})[t]), 0);
+    e.textContent = v ? F(v) : '';
+  }
+}
+window.ctStk = function(path, v, type, re) { window.ctWkSet(path, v, type); if (re) renderContestPage(); };
+window.ctStkAdd = function() {
+  if (!_CTS.unlocked) return;
+  const c = CONTEST[_CTS.sel]; if (!c) return;
+  c.stk = _stkNew();
+  set(ref(db, 'contest2025/' + _CTS.sel + '/stk'), c.stk).catch(err => alert('저장 실패: ' + err.message));
+  renderContestPage(); renderBoards();
+};
+window.ctStkDel = function() {
+  if (!_CTS.unlocked) return;
+  const c = CONTEST[_CTS.sel]; if (!c || !c.stk) return;
+  if (!confirm('연속 달성 항목을 빼고, 입력한 일 매출도 함께 지울까요?')) return;
+  delete c.stk;
+  remove(ref(db, 'contest2025/' + _CTS.sel + '/stk')).catch(err => alert('삭제 실패: ' + err.message));
+  renderContestPage(); renderBoards();
 };
 function _wkPage(c, inp, dis, lock) {
   const D = _wkData(c), cur = _wkCur(D), wi = _WK.indexOf(cur), w = D.weeks[wi], W = (c.weeks || {})[cur] || {}, R = (c.wrows || {})[cur] || {};
@@ -2197,7 +2310,7 @@ function _wkPage(c, inp, dis, lock) {
     h += '<tr><td colspan="7" style="background:#4B5563;height:5px;padding:0"></td></tr>';
   });
   h += '</table><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--text2)"><span>※ 팀 달성률 = 직원별 합산 ÷ 팀 목표. 직원 개인 순위는 직원별 순매출 기준이에요. 칸을 비우면 0으로 계산해요.</span><b id="ctw-sum"></b></div></div>';
-  return h;
+  return h + _stkPage(c, inp, dis, lock);
 }
 function _ctWkPatch(c) {
   const D = _wkData(c), w = D.weeks[_WK.indexOf(_wkCur(D))];
@@ -2208,6 +2321,7 @@ function _ctWkPatch(c) {
     e.innerHTML = '<div style="font-size:15px;font-weight:900">' + F(x.total) + '</div><div style="font-size:11px;font-weight:800;color:' + (first ? '#92400E' : '#64748B') + '">' + (x.pct === null ? '목표 입력 필요' : Math.round(x.pct) + '%' + (x.rank ? ' · ' + x.rank + '위' : '')) + '</div>';
   });
   const s = document.getElementById('ctw-sum'); if (s) s.textContent = '주차 합계 ' + F(w.sum) + (w.goal > 0 ? ' / 목표 ' + F(w.goal) : '');
+  _stkPatch(c);
 }
 function _wkPoster(c, css) {
   const D = _wkData(c), rew = D.rew, rng = s => s ? s.slice(5).replace('-', '/') : '';
@@ -2222,7 +2336,7 @@ function _wkPoster(c, css) {
       + '<td>' + (w.top ? '<b>' + _bdEsc(w.top.name) + '</b><br><small>' + _man(w.top.net) + (w.achieved ? ' · ' + _man(rew.top) + '원' : '') + '</small>' : '') + '</td></tr>';
   });
   h += '<tr><td colspan="3" style="background:#DBE4F5;font-weight:900">4주 누적 달성률</td>' + D.cum.map(x => '<td style="background:' + (x.rank === 1 ? '#FEF3C7' : '#EAF3E3') + '">' + (x.pct === null ? '' : '<b style="font-size:20px">' + Math.round(x.pct) + '%</b>' + (x.rank === 1 ? '<br><small>현재 1등</small>' : '')) + '</td>').join('') + '<td style="background:#DBE4F5"></td></tr></table>';
-  return h + '</div>';
+  return h + _stkBox(c, true) + '</div>';
 }
 function _ctSummary(c) {
   if (c.type === 'personal') {
