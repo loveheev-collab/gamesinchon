@@ -491,7 +491,7 @@ body.gsub-on .content-wrap,body.gsub-dash .content-wrap{padding-top:calc(var(--g
 .scx-dn{font-weight:700;margin-bottom:3px}.scx-dn em{font-style:normal;font-size:10px;color:#2563EB;background:#EFF4FF;border-radius:4px;padding:0 4px}
 .scx-ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)}.scx-mo{color:var(--text3)}
 .scx-grp{border-bottom:1px solid var(--border)}.scx-gh{padding:9px 14px;background:#F8FAFC;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.scx-pop{position:fixed;top:4vh;left:50%;transform:translateX(-50%);width:min(1300px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;z-index:901;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.scx-hn{font-size:10px;color:#e5352b;margin-left:4px;font-weight:600}.scx-ntb{margin-top:14px;padding-top:10px;border-top:1px solid #e3e6ee}.scx-ntb h4{margin:0 0 6px}.scx-ntb textarea{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:7px 9px;border:1px solid #d5d9e2;border-radius:8px;resize:vertical}.scx-hp{position:fixed;top:12vh;left:50%;transform:translateX(-50%);width:min(520px,94vw);max-height:76vh;overflow:auto;background:#fff;border-radius:12px;z-index:951;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28)}.scx-hp h4{margin:8px 0 6px;font-size:12.5px}.scx-hc{display:inline-block;font-size:12px;padding:3px 9px;margin:0 5px 5px 0;border-radius:12px;background:#f1f3f7;color:#475569;cursor:pointer}.scx-hc.r{background:#fee2e2;color:#b91c1c}.scx-hc.off{text-decoration:line-through;opacity:.5}.scx-pop{position:fixed;top:4vh;left:50%;transform:translateX(-50%);width:min(1300px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;z-index:901;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .scx-pop.sm{width:min(620px,96vw)}
 .scx-ieh{display:flex;justify-content:space-between;align-items:center;gap:6px}.scx-iec{display:block;border-left:4px solid var(--c,#cbd5e1)}
 .scx-ied{border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;font-size:12px}.scx-ied label{display:block;color:var(--text2);margin-bottom:5px;font-size:11px}
@@ -8015,12 +8015,59 @@ W._blogRole = (member, role) => {
 // ════════════════════════════════════════════════════════════
 const SCX_DBURL = 'https://sinchon-91dea-default-rtdb.firebaseio.com';
 const SCX_BRANCH = '신촌점';
-const SCX = {tile:'act', cg:'', q:'', mt:'', sort:null, lim:100, mon:0, day:'', open:null, ie:null, loaded:false, stud:{}, stun:{}, meta:{}};
+const SCX = {tile:'act', cg:'', q:'', mt:'', sort:null, lim:100, mon:0, day:'', open:null, ie:null, loaded:false, stud:{}, stun:{}, meta:{}, hol:{}, notice:{}, holOpen:false};
 const SCX_ON = ['신규','재학','휴학'], SCX_ST = ['신규','재학','휴학','수료','중퇴','환불'];
 const SCX_CG = ['게임아트웍','게임원화','게임그래픽','게임기획','게임프로그래밍','게임QA','웹툰','웹소설','AI','기타','미지정'];
 const SCX_DW = '일월화수목금토';
 const SCX_HOL = new Set(['2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
 const scNoHol = ds => { const f = ds.filter(x => !(SCX_HOL.has(x) && ![0,6].includes(scPd(x).getDay()))); return f.length ? f : ds; };
+const SCX_HOL0 = [...SCX_HOL];
+const SCX_HOLN = {'2026-12-25':'성탄절','2027-01-01':'신정','2027-02-08':'설날 연휴','2027-02-09':'설날 연휴','2027-03-01':'삼일절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-08-16':'광복절 대체','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-04':'개천절 대체','2027-10-11':'한글날 대체','2027-12-27':'성탄절 대체'};
+const scHolName = k => ((SCX.hol || {}).add || {})[k] || SCX_HOLN[k] || '휴일';
+function scHolApply() {
+  const h = SCX.hol || {}, off = h.off || {}, add = h.add || {};
+  SCX_HOL.clear(); SCX_HOL0.forEach(d => { if (!off[d]) SCX_HOL.add(d); }); Object.keys(add).forEach(d => SCX_HOL.add(d));
+}
+function scWrap(text, font, maxW) {
+  const g = document.createElement('canvas').getContext('2d'); g.font = font; const out = [];
+  String(text || '').split('\n').forEach(p => { if (!p.trim()) { out.push(''); return; } let ln = ''; for (const ch of p) { if (g.measureText(ln + ch).width > maxW && ln) { out.push(ln); ln = ch.trimStart(); } else ln += ch; } out.push(ln); });
+  while (out.length && !out[out.length - 1].trim()) out.pop();
+  return out;
+}
+function scNoticeSig() { const n = SCX.notice || {}; return (n.inc ? '1' : '0') + String(n.text || '') + '|' + [...SCX_HOL].sort().join(',') + JSON.stringify((SCX.hol || {}).add || {}); }
+function scNoticeBox() {
+  const n = SCX.notice || {};
+  return `<div class="scx-ntb"><h4>멘토 공지사항</h4>
+    <textarea id="scx-nt" rows="5" placeholder="예: 2/8~2/10 설 연휴는 전 반 휴강입니다." onchange="window.SCX_NOTE('text',this.value)">${scEsc(n.text || '')}</textarea>
+    <label class="mute" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" ${n.inc ? 'checked' : ''} onchange="window.SCX_NOTE('inc',this.checked)"> 개강 안내 이미지·글에 포함</label>
+    <div class="mute">쓰고 다른 곳을 누르면 저장돼요 · 모든 학생 안내에 같이 들어가요</div></div>`;
+}
+window.SCX_NOTE = (k, v) => {
+  const n = {...(SCX.notice || {})}; n[k] = k === 'inc' ? !!v : String(v || ''); n.at = Date.now(); SCX.notice = n;
+  set(ref(db, 'stuNotice2026'), n).catch(e => alert('저장 실패: ' + e.message)); scImgEd();
+};
+function scHolEd() {
+  let box = document.getElementById('scx-hol');
+  if (!SCX.holOpen) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'scx-hol'; document.body.appendChild(box); }
+  const h = SCX.hol || {}, add = h.add || {}, off = h.off || {}, wd = d => SCX_DW[scPd(d).getDay()];
+  const chip = (d, nm, x, cls, act) => `<span class="scx-hc ${cls}" onclick="${act}">${+d.slice(5,7)}/${+d.slice(8,10)}(${wd(d)}) ${scEsc(nm)}${x}</span>`;
+  const mine = Object.keys(add).sort().map(d => chip(d, add[d], ' ✕', 'r', `window.SCX_HOLDEL('${d}')`)).join('') || '<span class="mute">아직 없어요</span>';
+  const base = SCX_HOL0.map(d => chip(d, SCX_HOLN[d] || '공휴일', '', off[d] ? 'off' : '', `window.SCX_HOLOFF('${d}')`)).join('');
+  box.innerHTML = `<div class="scx-dim" style="z-index:950" onclick="window.SCX_HOLUI(false)"></div><div class="scx-hp"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:16px">공휴일 설정</h3><button class="scx-btn ghost sm" onclick="window.SCX_HOLUI(false)">닫기</button></div>
+    <div class="mute" style="margin:4px 0 10px">전체 수업에 적용돼요. 추가하면 그날(평일)은 모든 반에서 빠지고 달력에 빨간색으로 보여요.</div>
+    <h4>내가 추가한 휴일</h4><div>${mine}</div>
+    <div class="scx-ir" style="margin:8px 0 12px"><input type="date" id="scx-hd"><input id="scx-hn" placeholder="이름 (선택)"><button class="scx-btn sm" onclick="window.SCX_HOLADD()">추가</button></div>
+    <h4>기본 공휴일 <span class="mute" style="font-weight:400">(누르면 끄기/켜기)</span></h4><div>${base}</div></div>`;
+}
+window.SCX_HOLUI = v => { SCX.holOpen = !!v; scHolEd(); };
+window.SCX_HOLADD = () => {
+  const d = (document.getElementById('scx-hd') || {}).value, n = ((document.getElementById('scx-hn') || {}).value || '').trim() || '휴일';
+  if (!d) { scToast('날짜를 골라 주세요'); return; }
+  set(ref(db, 'stuHol2026/add/' + d), n).catch(e => alert('저장 실패: ' + e.message));
+};
+window.SCX_HOLDEL = d => { remove(ref(db, 'stuHol2026/add/' + d)).catch(e => alert('삭제 실패: ' + e.message)); };
+window.SCX_HOLOFF = d => { const off = ((SCX.hol || {}).off || {})[d]; (off ? remove(ref(db, 'stuHol2026/off/' + d)) : set(ref(db, 'stuHol2026/off/' + d), true)).catch(e => alert('저장 실패: ' + e.message)); };
 const SCX_PAL = ['#1f47e6','#0e7c86','#c4660a','#c2185b','#5b7d16','#a8432b','#3949ab','#7b1fa2','#00838f','#6d4c41'];
 const scDec = v => String(v == null ? '' : v).replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)));
 const scDecDeep = o => typeof o === 'string' ? scDec(o) : Array.isArray(o) ? o.map(scDecDeep) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, scDecDeep(v)])) : o;
@@ -8045,6 +8092,8 @@ function scLoad() {
   onValue(ref(db, 'stud2026'), s => { SCX.stud = scDecDeep(s.val() || {}); re(); });
   onValue(ref(db, 'stun2026'), s => { SCX.stun = s.val() || {}; re(); });
   onValue(ref(db, 'stuMeta2026'), s => { SCX.meta = s.val() || {}; re(); });
+  onValue(ref(db, 'stuHol2026'), s => { SCX.hol = s.val() || {}; scHolApply(); re(); if (SCX.holOpen) scHolEd(); });
+  onValue(ref(db, 'stuNotice2026'), s => { SCX.notice = s.val() || {}; re(); });
 }
 function scRerender() {
   const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
@@ -8176,7 +8225,7 @@ function buildStdoPage() {
   for (let i = 0; i < lead; i++) c += '<div class="scx-cd emp"></div>';
   for (let d = 1; d <= days; d++) {
     const k = `${ym}-${String(d).padStart(2,'0')}`, L = (by[k] || []).slice().sort((a,b) => String(a.name).localeCompare(b.name,'ko')), dw = (lead + d - 1) % 7;
-    c += `<div class="scx-cd ${k === scToday() ? 'today' : ''} ${L.length ? 'has' : ''} ${SCX.day === k ? 'sel' : ''}" ${L.length ? `onclick="window.SCX_SETF('day','${SCX.day === k ? '' : k}')"` : ''}><div class="scx-dn"><span class="${dw === 0 || SCX_HOL.has(k) ? 'sun' : dw === 6 ? 'sat' : ''}">${d}</span>${L.length ? ` <em>개강 ${L.length}명</em>` : ''}</div>${L.slice(0,3).map(r => `<div class="scx-ln">${scEsc(r.name)} · ${scEsc(r._c.sub)}</div>`).join('')}${L.length > 3 ? `<div class="scx-mo">+${L.length - 3}건 더</div>` : ''}</div>`;
+    c += `<div class="scx-cd ${k === scToday() ? 'today' : ''} ${L.length ? 'has' : ''} ${SCX.day === k ? 'sel' : ''}" ${L.length ? `onclick="window.SCX_SETF('day','${SCX.day === k ? '' : k}')"` : ''}><div class="scx-dn"><span class="${dw === 0 || SCX_HOL.has(k) ? 'sun' : dw === 6 ? 'sat' : ''}">${d}</span>${SCX_HOL.has(k) ? `<span class="scx-hn">${scEsc(scHolName(k))}</span>` : ''}${L.length ? ` <em>개강 ${L.length}명</em>` : ''}</div>${L.slice(0,3).map(r => `<div class="scx-ln">${scEsc(r.name)} · ${scEsc(r._c.sub)}</div>`).join('')}${L.length > 3 ? `<div class="scx-mo">+${L.length - 3}건 더</div>` : ''}</div>`;
   }
   const tail = (7 - (lead + days) % 7) % 7; for (let i = 0; i < tail; i++) c += '<div class="scx-cd emp"></div>';
   c += '</div>';
@@ -8222,7 +8271,9 @@ function scImgCv(r, C) {
   for (let i = 0; i < 3; i++) { const d = new Date(m0.getFullYear(), m0.getMonth() + i, 1); if (i === 0 || all.some(x => x.slice(0,7) === scKey(d).slice(0,7))) mons.push(d); }
   const byD = {}; C.forEach(c => (c.ds.length ? c.ds : [c.s]).forEach(x => (byD[x] = byD[x] || []).push(c)));
   const monH = d => { const lead = d.getDay(), days = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), wk = Math.ceil((lead + days) / 7); let h = 70; for (let w = 0; w < wk; w++) { let mx = 0; for (let i = 0; i < 7; i++) { const dd = w*7 + i - lead + 1; if (dd >= 1 && dd <= days) mx = Math.max(mx, (byD[scKey(new Date(d.getFullYear(), d.getMonth(), dd))] || []).length); } h += Math.max(58, 30 + mx * 38); } return h + 20; };
-  const leftH = C.reduce((a,c) => a + cardH(c) + 16, 0), rightH = mons.reduce((a,d) => a + monH(d), 0) + 20, H = 150 + Math.max(leftH, rightH) + 110;
+  const NT = SCX.notice || {}, NL = NT.inc && String(NT.text || '').trim() ? scWrap(NT.text, F(500,21), LW - 56) : [], NB = NL.length ? NL.length * 34 + 70 + 16 : 0;
+  const FL = scWrap('※ 배정변경 및 휴학신청은 개강 3일 전까지 가능합니다.', F(600,18), LW - 40), FB = FL.length * 27 + 30 + 16;
+  const leftH = C.reduce((a,c) => a + cardH(c) + 16, 0), rightH = mons.reduce((a,d) => a + monH(d), 0) + 20, H = 146 + Math.max(leftH + NB + FB, rightH) + P;
   const cv = document.createElement('canvas'); cv.width = W2; cv.height = H; const g = cv.getContext('2d');
   const rr2 = (x,y,w,h,r,fill,stroke) => { g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,r) : g.rect(x,y,w,h); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); } };
   g.fillStyle = '#f3f4f7'; g.fillRect(0,0,W2,H);
@@ -8238,22 +8289,23 @@ function scImgCv(r, C) {
     g.fillStyle = '#111'; g.font = F(700,18); g.fillText(c.tch ? scNm(c.tch) + ' T' : '—',P+96,y+82); g.fillText(c.room || '—',P+380,y+82); g.font = F(700,20); g.fillText((c.tm || '—').replace('-','~'),P+96,y+113);
     const tag = `${+c.s.slice(5,7)}/${+c.s.slice(8,10)} 개강`; g.font = F(700,13); const tw = g.measureText(tag).width + 18; rr2(P+LW-24-tw,y+96,tw,24,12,'#eef0f4'); g.fillStyle = '#333'; g.fillText(tag,P+LW-24-tw+9,y+113);
     g.font = F(600,17); (c.ds.length ? c.ds : [c.s]).forEach((x,j) => { g.fillStyle = x < t ? '#b4b9c6' : '#222'; g.fillText(md2(x),P+96+(j%4)*112,y+142+Math.floor(j/4)*30); }); y += h + 16; });
+  if (NL.length) { const bh = NB - 16; rr2(P,y,LW,bh,16,'#fff','#e3e6ee'); g.fillStyle = '#1f47e6'; g.font = F(800,22); g.fillText('공지사항',P+28,y+40); g.fillStyle = '#333'; g.font = F(500,21); NL.forEach((l,i) => g.fillText(l,P+28,y+78+i*34)); y += NB; }
+  { const fh = FB - 16; rr2(P,y,LW,fh,16,'#fff','#e3e6ee'); g.fillStyle = '#555'; g.font = F(600,18); g.textAlign = 'center'; FL.forEach((l,i) => g.fillText(l,P+LW/2,y+34+i*27)); g.textAlign = 'left'; }
   let ry = P + 92 + 24; rr2(RX,ry,RW,rightH,16,'#fff','#e3e6ee'); ry += 20;
   mons.forEach(d => { const lead = d.getDay(), days = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), wk = Math.ceil((lead + days) / 7), cw2 = (RW - 40) / 7, x0 = RX + 20;
     g.fillStyle = '#8a90a2'; g.font = F(600,22); g.fillText(`${d.getFullYear()}년 `,x0,ry+28); g.fillStyle = '#111'; g.font = F(800,24); g.fillText(`${d.getMonth()+1}월`,x0+g.measureText(`${d.getFullYear()}년 `).width+18,ry+28);
     g.font = F(600,15); for (let i = 0; i < 7; i++) { g.fillStyle = i === 0 ? '#e5352b' : i === 6 ? '#1f47e6' : '#8a90a2'; g.textAlign = 'center'; g.fillText(DW[i],x0+cw2*i+cw2/2,ry+60); } g.textAlign = 'left'; let yy = ry + 70;
     for (let w = 0; w < wk; w++) { let mx = 0; for (let i = 0; i < 7; i++) { const dd = w*7 + i - lead + 1; if (dd >= 1 && dd <= days) mx = Math.max(mx, (byD[scKey(new Date(d.getFullYear(), d.getMonth(), dd))] || []).length); } const rh = Math.max(58, 30 + mx * 38);
       for (let i = 0; i < 7; i++) { const dd = w*7 + i - lead + 1, cx = x0 + cw2 * i; g.strokeStyle = '#e3e6ee'; g.lineWidth = 1; g.strokeRect(cx,yy,cw2,rh); if (dd < 1 || dd > days) { g.fillStyle = '#f7f8fa'; g.fillRect(cx+.5,yy+.5,cw2-1,rh-1); continue; }
-        const k = scKey(new Date(d.getFullYear(), d.getMonth(), dd)); g.fillStyle = i === 0 || SCX_HOL.has(k) ? '#e5352b' : i === 6 ? '#1f47e6' : '#222'; g.font = F(600,15); g.fillText(String(dd),cx+8,yy+20);
+        const k = scKey(new Date(d.getFullYear(), d.getMonth(), dd)); if (SCX_HOL.has(k)) { g.fillStyle = '#fff3f2'; g.fillRect(cx+.5,yy+.5,cw2-1,rh-1); } g.fillStyle = i === 0 || SCX_HOL.has(k) ? '#e5352b' : i === 6 ? '#1f47e6' : '#222'; g.font = F(600,15); g.fillText(String(dd),cx+8,yy+20); if (SCX_HOL.has(k)) { const nm = scHolName(k); g.fillStyle = '#e5352b'; g.font = F(600,12); g.textAlign = 'right'; g.fillText(nm.length > 7 ? nm.slice(0,7) + '…' : nm,cx+cw2-6,yy+19); g.textAlign = 'left'; }
         (byD[k] || []).forEach((c,j) => { const col = pc[c.sub], by2 = yy + 28 + j * 38; rr2(cx+6,by2,cw2-12,34,6,col+'18'); g.fillStyle = col; g.fillRect(cx+6,by2,3,34); g.textAlign = 'center'; g.font = F(700,12.5); g.fillText(c.sub.length > 8 ? c.sub.slice(0,8) + '…' : c.sub,cx+cw2/2+2,by2+15); g.fillStyle = '#555'; g.font = F(500,11); g.fillText((c.tm || '').replace('-','~'),cx+cw2/2+2,by2+29); g.textAlign = 'left'; }); }
       yy += rh; }
     ry += monH(d); });
-  rr2(P,H-P-60,W2-2*P,60,16,'#fff','#e3e6ee'); g.fillStyle = '#555'; g.font = F(600,18); g.textAlign = 'center'; g.fillText('※ 배정변경 및 휴학신청은 개강 3일 전까지 가능합니다.',W2/2,H-P-23); g.textAlign = 'left';
   return cv;
 }
 function scImgText(r, C) {
   const md2 = x => `${x.slice(5,7)}.${x.slice(8,10)}(${SCX_DW[scPd(x).getDay()]})`;
-  return `[SBS아카데미게임학원 ${SCX_BRANCH} 개강 안내]\n${r.name} 학생\n\n` + C.map((c,i) => { const dws = [...new Set(c.ds.map(x => SCX_DW[scPd(x).getDay()]))]; return `${String(i+1).padStart(2,'0')} ${c.sub} (${dws.length === 1 ? '매주 ' + dws[0] : dws.join('·')})\n · 시간 ${(c.tm || '-').replace('-','~')} · 장소 ${c.room || '-'} · 강사 ${scNm(c.tch) || '-'} T\n · 일정 ${c.ds.map(md2).join(', ')}`; }).join('\n\n') + '\n\n※ 배정변경 및 휴학신청은 개강 3일 전까지 가능합니다.';
+  return `[SBS아카데미게임학원 ${SCX_BRANCH} 개강 안내]\n${r.name} 학생\n\n` + C.map((c,i) => { const dws = [...new Set(c.ds.map(x => SCX_DW[scPd(x).getDay()]))]; return `${String(i+1).padStart(2,'0')} ${c.sub} (${dws.length === 1 ? '매주 ' + dws[0] : dws.join('·')})\n · 시간 ${(c.tm || '-').replace('-','~')} · 장소 ${c.room || '-'} · 강사 ${scNm(c.tch) || '-'} T\n · 일정 ${c.ds.map(md2).join(', ')}`; }).join('\n\n') + ((SCX.notice || {}).inc && String((SCX.notice || {}).text || '').trim() ? '\n\n[공지사항]\n' + String(SCX.notice.text).trim() : '') + '\n\n※ 배정변경 및 휴학신청은 개강 3일 전까지 가능합니다.';
 }
 const scOk = k => String(k).replace(/[.#$\[\]\/]/g, c => '%' + c.charCodeAt(0).toString(16));
 function scImgList(A) {
@@ -8316,15 +8368,15 @@ function scImgEd() {
   const r = scDerive(s), A = scImgCls(r), C = A.filter(c => c.on && c.ds.length);
   let img = '<p class="mute scx-pad">보낼 수업을 하나 이상 골라 주세요</p>'; SCX._cv = null;
   if (C.length) {
-    const key = r.no + '|' + r.name + '|' + JSON.stringify(C.map(c => [c.sub, c.s, c.e, c.dw, c.tm, c.room, c.tch, c.ds]));
+    const key = scNoticeSig() + '#' + r.no + '|' + r.name + '|' + JSON.stringify(C.map(c => [c.sub, c.s, c.e, c.dw, c.tm, c.room, c.tch, c.ds]));
     if (SCX._ck !== key) { const cv = scImgCv(r, C); SCX._ck = key; SCX._cvC = cv; SCX._cu = cv.toDataURL('image/png'); }
     SCX._cv = SCX._cvC; img = `<img src="${SCX._cu}" alt="개강 안내 이미지">`;
   }
   if (!box) { box = document.createElement('div'); box.id = 'scx-ie'; document.body.appendChild(box); }
   box.innerHTML = `<div class="scx-dim" onclick="window.SCX_IMG(null)"></div><div class="scx-pop">
     <div class="scx-dh"><div><h2>개강 안내 · ${scEsc(r.name)}</h2><div class="mute">보낼 수업을 고르고 이미지나 글을 복사해 카톡에 붙여넣으세요 · 수업 날짜는 요일로 계산한 예정일이라 휴강일은 빠지지 않아요</div></div>
-      <div><span class="scx-psz"><button onclick="window.SCX_POPSZ('s')">작게</button><button onclick="window.SCX_POPSZ('m')">보통</button><button onclick="window.SCX_POPSZ('l')">크게</button></span> <button class="scx-btn" onclick="window.SCX_IMGDO('copy')">이미지 복사</button> <button class="scx-btn ghost" onclick="window.SCX_IMGDO('save')">이미지 저장</button> <button class="scx-btn ghost" onclick="window.SCX_IMGDO('text')">글로 복사</button> <button class="scx-x" onclick="window.SCX_IMG(null)">×</button></div></div>
-    <div class="scx-iew"><div class="scx-iel"><h4>보낼 수업</h4>${scImgList(A)}${scImgAddForm()}</div>
+      <div><span class="scx-psz"><button onclick="window.SCX_POPSZ('s')">작게</button><button onclick="window.SCX_POPSZ('m')">보통</button><button onclick="window.SCX_POPSZ('l')">크게</button></span> <button class="scx-btn ghost" onclick="window.SCX_HOLUI(true)">공휴일 설정</button> <button class="scx-btn" onclick="window.SCX_IMGDO('copy')">이미지 복사</button> <button class="scx-btn ghost" onclick="window.SCX_IMGDO('save')">이미지 저장</button> <button class="scx-btn ghost" onclick="window.SCX_IMGDO('text')">글로 복사</button> <button class="scx-x" onclick="window.SCX_IMG(null)">×</button></div></div>
+    <div class="scx-iew"><div class="scx-iel"><h4>보낼 수업</h4>${scImgList(A)}${scImgAddForm()}${scNoticeBox()}</div>
     <div class="scx-ier">${img}</div></div></div>`;
   scPopFx(box);
 }
